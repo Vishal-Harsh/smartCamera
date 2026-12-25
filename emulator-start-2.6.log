@@ -1,0 +1,229 @@
+INFO         | Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+INFO         | Graphics backend: gfxstream
+INFO         | Found systemPath C:\Users\visha\AppData\Local\Android\Sdk\system-images\android-37.0\google_apis_playstore\x86_64\
+INFO         | Guest usage of host flag 'VulkanVirtualQueue' will be ignored.
+INFO         | Increasing RAM size to 4096MB
+INFO         | IPv4 server found: 10.144.221.252
+INFO         | Ignore IPv6 address: 7b:c0cb:8801:0:7b:c0cb:8801:0
+INFO         | Ignore IPv6 address: 7b:c0cb:8801:0:7b:c0cb:8801:0
+INFO         | Ignore IPv6 address: 7b:c0cb:8801:0:7b:c0cb:8801:0
+INFO         | Ignore IPv6 address: 1881:c0cb:8801:0:7b:c0cb:8801:0
+INFO         | Ignore IPv6 address: 1881:c0cb:8801:0:7b:c0cb:8801:0
+INFO         | Ignore IPv6 address: 1881:c0cb:8801:0:7b:c0cb:8801:0
+INFO         | Ignore IPv6 address: 91:c0cb:8801:0:7b:c0cb:8801:0
+INFO         | Ignore IPv6 address: 91:c0cb:8801:0:7b:c0cb:8801:0
+INFO         | Ignore IPv6 address: 91:c0cb:8801:0:7b:c0cb:8801:0
+INFO         | Guest GLES Driver: Auto (ext controls)
+INFO         | emuglConfig_init: vulkan_mode_selected:lavapipe gles_mode_selected:swiftshader
+INFO         | Checking system compatibility:
+INFO         |   Checking: hasCompatibleHypervisor
+INFO         |      Ok: Hypervisor compatibility to run avd: `Medium_Phone_API_37.0` are met
+INFO         |   Checking: hasSufficientSystem
+INFO         |      Warning: Suggested minimum system RAM to run avd 'Medium_Phone_API_37.0' is 16384 MiB (available: 16027 MiB)
+INFO         |   Checking: hasSufficientHwGpu
+INFO         |      Ok: Hardware GPU compatibility checks are not required
+INFO         |   Checking: hasSufficientDiskSpace
+INFO         |      Ok: Disk space requirements to run avd: `Medium_Phone_API_37.0` are met
+USER_WARNING | Suggested minimum system RAM to run avd 'Medium_Phone_API_37.0' is 16384 MiB (available: 16027 MiB).
+INFO         | Storing crashdata in: C:\Users\visha\AppData\Local\Temp\\AndroidEmulator\emu-crash-37.3.10.db, detection is enabled for process: 9160
+INFO         | Initializing gfxstream backend
+INFO         | startOpenglesRendererImpl: gpu info
+INFO         | GPU #1
+  Make: 8086
+  Model: Intel(R) Iris(R) Xe Graphics
+  Device ID: 46a8
+
+INFO         | Vulkan 1.4 is not supported for the guest and won't be enabled
+INFO         | Disabling implicit Vulkan layers to avoid compatibility issues. Set VK_LOADER_LAYERS_DISABLE manually to disable this behavior.
+INFO         | initIcdPaths: ICD set to 'lavapipe', using Lavapipe ICD
+INFO         | Setting ICD filenames for the loader = C:\Users\visha\AppData\Local\Android\Sdk\emulator\lib64\vulkan\lvp_icd.json
+INFO         | SharedLibrary::open for [C:\Users\visha\AppData\Local\Android\Sdk\emulator\qemu\windows-x86_64\lib64\vulkan\vulkan-1.dll]
+INFO         | SharedLibrary::open for [C:\Users\visha\AppData\Local\Android\Sdk\emulator\lib64\vulkan\vulkan-1.dll]
+INFO         | Added library: C:\Users\visha\AppData\Local\Android\Sdk\emulator\lib64\vulkan\vulkan-1.dll
+INFO         | Selecting Vulkan device: llvmpipe (LLVM 21.1.8, 256 bits), Version: 1.4.363
+INFO         | Using Vulkan externalMemoryMode: HostAllocation for VkEmulation
+INFO         | queryConfigs: Host EGL config 0000000000000010 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000011 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000012 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000013 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000014 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000015 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000017 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000018 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000019 was not added
+INFO         | queryConfigs: Host EGL config 000000000000001A was not added
+INFO         | queryConfigs: Host EGL config 000000000000001B was not added
+INFO         | queryConfigs: Host EGL config 000000000000001C was not added
+INFO         | queryConfigs: Host EGL config 000000000000001D was not added
+INFO         | queryConfigs: Host EGL config 000000000000001E was not added
+INFO         | queryConfigs: Host EGL config 000000000000001F was not added
+INFO         | queryConfigs: Host EGL config 0000000000000021 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000022 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000023 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000024 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000025 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000026 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000027 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000028 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000029 was not added
+INFO         | queryConfigs: Host EGL config 000000000000002A was not added
+INFO         | queryConfigs: Host EGL config 000000000000002B was not added
+INFO         | queryConfigs: Host EGL config 000000000000002C was not added
+INFO         | queryConfigs: Host EGL config 000000000000002D was not added
+INFO         | queryConfigs: Host EGL config 000000000000002E was not added
+INFO         | queryConfigs: Host EGL config 000000000000002F was not added
+INFO         | queryConfigs: Host EGL config 0000000000000030 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000031 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000032 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000033 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000035 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000036 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000037 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000038 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000039 was not added
+INFO         | queryConfigs: Host EGL config 000000000000003A was not added
+INFO         | queryConfigs: Host EGL config 000000000000003B was not added
+INFO         | queryConfigs: Host EGL config 000000000000003C was not added
+INFO         | queryConfigs: Host EGL config 000000000000003D was not added
+INFO         | queryConfigs: Host EGL config 000000000000003F was not added
+INFO         | queryConfigs: Host EGL config 0000000000000040 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000041 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000042 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000043 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000044 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000045 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000046 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000047 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000048 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000049 was not added
+INFO         | queryConfigs: Host EGL config 000000000000004A was not added
+INFO         | queryConfigs: Host EGL config 000000000000004B was not added
+INFO         | queryConfigs: Host EGL config 0000000000000001 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000002 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000003 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000005 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000006 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000007 was not added
+INFO         | queryConfigs: Host EGL config 0000000000000008 was not added
+INFO         | queryConfigs: Host EGL config 000000000000000A was not added
+INFO         | queryConfigs: Host EGL config 000000000000000B was not added
+INFO         | queryConfigs: Host EGL config 000000000000000C was not added
+INFO         | queryConfigs: Host EGL config 000000000000000D was not added
+INFO         | queryConfigs: Host EGL config 000000000000000E was not added
+INFO         | queryConfigs: Host EGL config 000000000000000F was not added
+INFO         | Initializing VkEmulation features:
+INFO         |     glInteropSupported: false
+INFO         |     useDeferredCommands: true
+INFO         |     createResourceWithRequirements: true
+INFO         |     useVulkanComposition: false
+INFO         |     useVulkanNativeSwapchain: false
+INFO         |     enable guestRenderDoc: false
+INFO         |     enable Ycbcr emulation: false
+INFO         |     guestVulkanOnly: false
+INFO         |     useDedicatedAllocations: false
+INFO         |     guestVulkanMaxApiVersion: 1.3.0
+INFO         |     enableProtectedMemoryEmulation: false
+INFO         |     VulkanDisableShaderFloatControls2: disabled ((vk_util::extensionSupported(mDeviceInfo.extensions, VK_KHR_SHADER_FLOAT_CONTROLS_2_EXTENSION_NAME) || mDeviceInfo.physdevProps.apiVersion >= VK_API_VERSION_1_4) && mDeviceInfo.physdevProps.vendorID == 0x1010)
+INFO         | Graphics Adapter Vendor Google (Google Inc.)
+INFO         | Graphics Adapter Android Emulator OpenGL ES Translator (Google SwiftShader)
+INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
+INFO         | Graphics Device Extensions N/A
+INFO         | Disabling sparse binding feature support
+INFO         | Sending adb public key [QAAAAA1RfmQ7GkhTKw8kQth8dm32xrc8ChanYlM+GSamziZQzrf+xuKoZQe98jd/lo1j1DLK3IFRGIU62H23/5KyZcUlAxO54QIlMppLikor1ce6NaznaOhHrZd3eaTwkB3cSx6KZBdQoncImPOp+jT409Zb1KGzcpEjOcRVUN2aMyXdxH7s6/sbVuHFDY6DoPFwze95kM4R5aHni0BWWeDi9zatyQLSeT+w2H1CDq/mosd9Mai8IomrbEscQan7unaXNVpCW89+Och1KbcWpt5h6qb0I66bnTI4RITMm0Y3HkV2oLUstObju8QUTRWICaUnrGT+gnPbJjhNfwFCCnTek13q8/zhdfjkbffJ3xfFpTUbIhNi0mgtU/NM+DG977b0ZLxxxQ7g7F48hHLNBpHvqZMYTvanmGLMjPkxwMN8UbswMlD50Gfm5exxTQ8xlZvVq1FTlTVghTQwNPCjNJ4yurjFMuioKdMEcs8djQS9NgL+PqW/JSOGVvYu7qWxxrPQWl/mknWIwvJE1YqOR3uWvdeRrlMidFN8IxD6uEes9RPiQPaUWeAAewYDVMFCvB05i829GPwFk6DSlBUJ8zJ/4VWhyau280GxJLgRT7vPaEEzPeNPK1Q9bqpugOH2EtP37IqRUcqs0kDtW3nVrhvWTyM60vYYTZtU/GlX3VbUAw+YqltTIAEAAQA= @unknown]
+INFO         | Userspace boot properties:
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAA1RfmQ7GkhTKw8kQth8dm32xrc8ChanYlM+GSamziZQzrf+xuKoZQe98jd/lo1j1DLK3IFRGIU62H23/5KyZcUlAxO54QIlMppLikor1ce6NaznaOhHrZd3eaTwkB3cSx6KZBdQoncImPOp+jT409Zb1KGzcpEjOcRVUN2aMyXdxH7s6/sbVuHFDY6DoPFwze95kM4R5aHni0BWWeDi9zatyQLSeT+w2H1CDq/mosd9Mai8IomrbEscQan7unaXNVpCW89+Och1KbcWpt5h6qb0I66bnTI4RITMm0Y3HkV2oLUstObju8QUTRWICaUnrGT+gnPbJjhNfwFCCnTek13q8/zhdfjkbffJ3xfFpTUbIhNi0mgtU/NM+DG977b0ZLxxxQ7g7F48hHLNBpHvqZMYTvanmGLMjPkxwMN8UbswMlD50Gfm5exxTQ8xlZvVq1FTlTVghTQwNPCjNJ4yurjFMuioKdMEcs8djQS9NgL+PqW/JSOGVvYu7qWxxrPQWl/mknWIwvJE1YqOR3uWvdeRrlMidFN8IxD6uEes9RPiQPaUWeAAewYDVMFCvB05i829GPwFk6DSlBUJ8zJ/4VWhyau280GxJLgRT7vPaEEzPeNPK1Q9bqpugOH2EtP37IqRUcqs0kDtW3nVrhvWTyM60vYYTZtU/GlX3VbUAw+YqltTIAEAAQA= @unknown
+INFO         |   androidboot.qemu.avd_name=Medium_Phone_API_37.0
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4210688
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=cecab551759182545a2e397e70677665d4e151538e0acc7e756806a821b5e2d8
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6784
+INFO         |   androidboot.veritymode=enforcing
+WHPX on Windows 10.0.26200 detected.
+Windows Hypervisor Platform accelerator is operational
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for uwb emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+WARNING      | getEnvironmentConfig: No environment config is provided
+INFO         | getEnvironmentConfig: Using default virtual scene mode for the environment.
+INFO         | getEnvironmentConfig: Using default configuration for mode mesh3d for the environment.
+INFO         | Initializing a scene with mode: mesh3d, argument: Toren1BD.obj
+INFO         | Loading snapshot 'default_boot'...
+WARNING      | Error -1 from the snapshot callback
+
+WARNING      | Failed to load snapshot 'default_boot'
+USER_INFO    | The emulator is starting from scratch. Reason: different AVD configuration
+INFO         | Boot completed in 46571 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+INFO         | IPv4 server found: 10.144.221.252
+INFO         | Ignore IPv6 address: 9013:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: 9013:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: 9013:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: a819:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: a819:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: a819:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: 9029:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: 9029:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: 9029:cfba:8801:0:9013:cfba:8801:0
+INFO         | IPv4 server found: 10.144.221.252
+INFO         | Ignore IPv6 address: 9013:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: 9013:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: 9013:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: a819:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: a819:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: a819:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: 9029:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: 9029:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: 9029:cfba:8801:0:9013:cfba:8801:0
+INFO         | IPv4 server found: 10.144.221.252
+INFO         | Ignore IPv6 address: 9013:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: 9013:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: 9013:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: a819:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: a819:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: a819:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: 9029:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: 9029:cfba:8801:0:9013:cfba:8801:0
+INFO         | Ignore IPv6 address: 9029:cfba:8801:0:9013:cfba:8801:0
+INFO         | Initialized camera with name: environment
+INFO         | VER: Using Vulkan device: llvmpipe (LLVM 21.1.8, 256 bits), driver name: llvmpipe, driver version: 109056099
+INFO         | createView
+INFO         | removeView: view=0x18883a2b4d0
+INFO         | Initialized camera with name: environment
+INFO         | createView
+INFO         | removeView: view=0x18884948240
+INFO         | Initialized camera with name: environment
+INFO         | createView
+INFO         | removeView: view=0x18884948860
+INFO         | Wait for emulator (pid 9160) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+
+WARNING      | Not saving state: RAM not mapped as shared
+INFO         | Saving snapshot 'default_boot' took 2 ms
+WARNING      | Emulator client has not yet been configured.. Call configure me first!
+INFO         | removeScene: scene=0x18884b4b760
+INFO         | removeAll
+WARNING      | Netsim Wifi dns:///localhost:56696 is gone due to Stream removed (CANCELLED)

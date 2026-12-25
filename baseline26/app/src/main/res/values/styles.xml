@@ -1,0 +1,12 @@
+<resources>
+    <style name="RetroTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:windowBackground">#225065</item>
+        <item name="android:statusBarColor">#081926</item>
+        <item name="android:navigationBarColor">#081926</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:colorAccent">#FFB067</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

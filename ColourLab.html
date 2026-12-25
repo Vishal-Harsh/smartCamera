@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>smartCamera · Filter studio</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#101113;color:#fafafa;font:15px system-ui;max-width:560px;padding:16px}
+header,nav,footer,section{display:flex;align-items:center;justify-content:space-between;gap:4px}
+header{padding:6px 0 20px}b{font-size:22px;letter-spacing:-1px}small,output{color:#ffd378;letter-spacing:1px}
+figure{margin:0;background:#1e2024;position:relative;height:43vh;display:grid;place-items:center;border-radius:18px;overflow:hidden}
+canvas{position:absolute;width:100%;height:100%;object-fit:contain}#hint{padding:24px;text-align:center;line-height:1.6;color:#ddd}
+button,label,a{cursor:pointer;color:white;background:#282a2e;padding:14px 12px;border:0;font:inherit;border-radius:30px;text-decoration:none;text-align:center}
+nav{margin:12px 0}nav button{font-size:14px;background:none;padding:14px 0;flex:1}
+button[aria-pressed=true]{background:#ffd378;color:#151516}
+section{gap:14px;padding:0 6px}input{accent-color:#ffd378;min-width:0;flex:1;height:40px}footer{margin:14px 0;gap:8px}footer>*{flex:1}a{background:#ffd378;color:#101113}p{color:#aaa;text-align:center;font-size:13px}
+</style>
+<header><b>smartCamera</b><small>COLOUR LAB  /  02</small></header>
+<figure><div id="hint">Take a photo or open one from your gallery.<br>Add a reference to match its colour and light.</div><canvas width="1" height="1"></canvas></figure>
+<nav></nav>
+<footer><label style="color:#ffd378">+ Reference<input type="file" id="ref" accept="image/*" hidden></label><button id="compare">Hold original</button></footer>
+<p id="info" role="status">Choose a subject with Camera or Gallery first.</p>
+<section>Strength<input type="range" aria-label="Strength" value="80"><output>80%</output></section>
+<footer><label>Camera<input type="file" accept="image/*" capture="environment" hidden></label><label>Gallery<input type="file" accept="image/*" hidden></label><a download="smartCamera.jpg" hidden>Save JPG</a></footer>
+<details><summary>Save this look as a recipe</summary>
+<p>Match a reference first. Copy the code into smartCamera under Recipe → Paste code.</p>
+<input id="code" readonly style="width:100%" aria-label="Recipe code" onclick="this.select()">
+</details>
+<p>Processed on this device · Demo exports up to 2048 px</p>
+<script>
+const $=s=>document.querySelector(s), canvas=$('canvas'), ctx=canvas.getContext('2d'), slider=$('[type=range]');
+const names=['True','Honey','Coast','Film','Noir','Pop'];
+const recipes=[[1,1,0,0,0],[1.08,1.03,10,3,-10],[.92,1.06,-9,3,12],[.78,.88,8,2,-2],[0,1.19,0,0,0],[1.32,1.1,0,0,0]];
+let source,look=0,job=0,grade,reference;
+function stats(data){
+ const s=Array(10).fill(0);
+ let n=0;
+ const stride=4*Math.max(1,Math.floor(data.length/4/60000));
+ for(let i=0;i<data.length;i+=stride){
+  const y=(54*data[i]+183*data[i+1]+19*data[i+2])>>8, v=y/255;
+  s[0]+=y;s[1]+=y*y;s[2]+=1-v;s[3]+=v;n++;
+  for(let j=0;j<3;j++){s[4+j]+=(1-v)*(data[i+j]-y);s[7+j]+=v*(data[i+j]-y)}
+ }
+ s[0]/=n;s[1]=Math.sqrt(Math.max(0,s[1]/n-s[0]*s[0]));
+ for(let i=4;i<10;i++)s[i]/=Math.max(1,s[i<7?2:3]);
+ return s;
+}
+function match(a,b){
+ const clamp=(x,l,h)=>Math.min(h,Math.max(l,x));
+ const c=clamp((b[1]+14)/(a[1]+14),.78,1.25);
+ return [0,1,2].map(i=>{
+  const lo=clamp(b[i+4]-a[i+4],-36,36),hi=clamp(b[i+7]-a[i+7],-36,36);
+  return [c-1+(hi-lo)/255,lo+clamp(b[0]-a[0],-30,30)+a[0]*(1-c)];
+ });
+}
+function apply(data,g,t){
+ for(let i=0;i<data.length;i+=4){
+  const y=.2126*data[i]+.7152*data[i+1]+.0722*data[i+2];
+  for(let j=0;j<3;j++)data[i+j]+=t*(g[j][0]*y+g[j][1]);
+ }
+}
+function encode(g,t){
+ const b=new DataView(new ArrayBuffer(48));
+ const y=[.2126,.7152,.0722];
+ for(let i=0;i<3;i++){
+  for(let j=0;j<3;j++)b.setFloat32(16*i+4*j,Number(i===j)+g[i][0]*y[j]*t);
+  b.setFloat32(16*i+12,g[i][1]*t);
+ }
+ return 'SC1-'+btoa(String.fromCharCode(...new Uint8Array(b.buffer))).replaceAll('+','-').replaceAll('/','_');
+}
+function update(){
+ if(source&&reference){grade=match(stats(source.data),reference);look=-1}
+ draw();
+}
+function filter(data,index,t){
+ const [s,c,r,g,b]=recipes[index], k=(1-t)+t*c*s, j=t*c*(1-s), offset=t*128*(1-c);
+ for(let i=0;i<data.length;i+=4){
+  const y=j*(.2126*data[i]+.7152*data[i+1]+.0722*data[i+2])+offset;
+  data[i]=k*data[i]+y+t*r;data[i+1]=k*data[i+1]+y+t*g;data[i+2]=k*data[i+2]+y+t*b;
+ }
+}
+function draw(){
+ $('output').textContent=slider.value+'%';
+ document.querySelectorAll('nav button').forEach((btn,i)=>btn.setAttribute('aria-pressed',look===i));
+ if(!source)return;
+ let frame=new ImageData(source.data.slice(),canvas.width,canvas.height);
+ if(look<0)apply(frame.data,grade,slider.value/100);
+ else filter(frame.data,look,slider.value/100);
+ $('#info').textContent=look<0?'Reference matched · Tap a preset to switch':names[look]+' · '+(reference?'Tap Match to restore the reference':'Add a reference photo to borrow its colours');
+ $('#code').value=look<0?encode(grade,slider.value/100):'';
+ ctx.putImageData(frame,0,0);
+}
+const restore=document.createElement('button');restore.textContent='Match';restore.hidden=true;
+restore.onclick=()=>{look=-1;draw()};$('header').append(restore);
+const compare=$('#compare');
+compare.style.touchAction='none';
+compare.onpointerdown=e=>{if(source){compare.setPointerCapture(e.pointerId);cancelAnimationFrame(job);ctx.putImageData(source,0,0)}};
+compare.onlostpointercapture=draw;
+names.forEach((name,i)=>{
+ let btn=document.createElement('button');btn.textContent=name;btn.onclick=()=>{look=i;draw()};$('nav').append(btn);
+});
+slider.oninput=()=>{cancelAnimationFrame(job);job=requestAnimationFrame(draw)};
+document.querySelectorAll('[type=file]').forEach(input=>input.onchange=async()=>{
+ const file=input.files[0];if(!file)return;
+ const url=URL.createObjectURL(file);
+ try{
+  const img=new Image();img.src=url;await img.decode();
+  if(input.id==='ref'){
+   const small=document.createElement('canvas');small.width=small.height=256;
+   const c=small.getContext('2d');c.drawImage(img,0,0,256,256);
+   reference=stats(c.getImageData(0,0,256,256).data);
+   restore.hidden=false;
+   if(!source)$('#info').textContent='Reference ready · Choose a subject below';
+   update();return;
+  }
+  const ratio=Math.min(1,2048/Math.max(img.naturalWidth,img.naturalHeight));
+  canvas.width=Math.max(1,Math.round(img.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(img.naturalHeight*ratio));
+  ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  source=ctx.getImageData(0,0,canvas.width,canvas.height);
+  $('#hint').hidden=true;$('a').hidden=false;update();
+ }catch(e){alert('Cannot read this image. Try a smaller JPEG.')}
+ finally{URL.revokeObjectURL(url);input.value=''}
+});
+$('a').onclick=()=>{draw();$('a').href=canvas.toDataURL('image/jpeg',.94)};
+draw();
+</script></html>

@@ -1,0 +1,19 @@
+smartCamera handoff
+
+Work in the existing smartCamera workspace. Keep the source changes already on disk. The last verified, signed release is dist/smartCamera-2.0.apk. The previous session began restoring photo controls in 2.1 and was stopped before the 2.1 APK was built, signed, or tested. Read app/build.gradle, MainActivity.java, PhotoLooks.java, ProActivity.java, and checks.log to see the current state.
+
+Goal
+
+Make smartCamera a lean, photo-only camera with DSLR-style manual controls and the retro handheld visual reference applied across the camera, Pro, Looks, gallery, and photo viewer. The reference uses teal and dark blue framing, amber displays, and compact block controls. Keep Photo, Night, and HDR easy to reach. Keep Video, Slow Motion, Studio, and bundled AI out of this APK. Do not add unrelated features.
+
+Finish the current 2.1 work
+
+1. Restore the ten photo looks and strength control within the camera. The draft PhotoLooks.java uses lightweight native colour matrices adapted from the Studio grades. Original should use the low-overhead preview path. Save an untouched original plus a separate graded JPEG when a look is active. Keep native Night and HDR and their fallback capture paths available.
+2. Restore Pro stills. The draft moves ProActivity and Hardware back into the Android app. Verify manual ISO, shutter speed, focus, exposure compensation and lock, white balance, and JPEG or RAW DNG where supported. Disable hardware-dependent options when unavailable. Use the same RetroUi styling throughout.
+3. Preserve the application ID and existing personal signing key. Update in place. Never uninstall, downgrade, clear data, or overwrite saved images on the user's phone. Keep existing exports and local project data. The photo-only APK has no Studio screen.
+4. Run python verify.py, the Android build and lint, and emulator tests for Photo, Night, HDR, the gallery and viewer, a graded photo that preserves the original, and Pro JPEG. Verify RAW and actual Night/HDR quality on a supported phone when possible. Treat any untested physical-device behaviour as unverified.
+5. Once tests pass, build and sign with python build_windows.py --personal --no-open. Verify the APK and deliver dist/smartCamera-2.1.apk. Copy it to Windows Downloads if permitted. Keep signing credentials outside the workspace.
+
+Known device limitation
+
+The user's narzo 50 Pro 5G appeared in Windows as a File Transfer device while ADB listed no phone. Retry ADB if connected. Use a disposable emulator for development and avoid quoting emulator RAM or FPS as results for the user's phone.

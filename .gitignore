@@ -1,0 +1,15 @@
+.gradle/
+build/
+local.properties
+.idea/
+tmp/
+*.jks
+*.keystore
+*.p12
+*.pass
+*.apk
+build-log.txt
+__pycache__/
+checks.log
+emulator-log.txt
+dist/

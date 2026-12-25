@@ -1,0 +1,20 @@
+<resources>
+    <string name="gallery_unavailable">Gallery unavailable</string>
+    <string name="camera_button">Camera</string>
+    <string name="gallery_button">Gallery</string>
+    <string name="loading_image">Loading photo…</string>
+    <string name="deleting_image">Deleting photo…</string>
+    <string name="flash_off">Flash off</string>
+    <string name="look_percent">%1$d%%</string>
+    <string name="white_balance">WB %1$s</string>
+    <string name="single">Single</string>
+    <string name="timeout">Capture timed out · Reopening</string>
+    <string name="manual_unavailable">Manual camera unavailable · Go back</string>
+    <string name="allow_access">Allow camera access in Settings, then return to Photo</string>
+    <string name="unavailable">Camera unavailable · Return to Photo</string>
+    <string name="settings_unavailable">Settings unavailable · Try automatic exposure</string>
+    <string name="storage_unavailable">Storage unavailable</string>
+    <string name="shot_failed">Shot failed · Original retained if saved</string>
+    <string name="saving_number">Saving %1$d/%2$d</string>
+    <string name="processing_number">Processing · %1$d/%2$d</string>
+</resources>

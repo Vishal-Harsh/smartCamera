@@ -1,0 +1,162 @@
+"""Platform-only local Studio host. Register layouts follow each framework callback."""
+from dex import Dex,Code
+from manifest import PACKAGE
+main='L'+PACKAGE.replace('.','/')+'/Main;'
+chrome=main[:-1]+'Chrome;'
+act='Landroid/app/Activity;'
+web='Landroid/webkit/WebView;'
+wc='Landroid/webkit/WebChromeClient;'
+ws='Landroid/webkit/WebSettings;'
+perm='Landroid/webkit/PermissionRequest;'
+chooser='Landroid/webkit/WebChromeClient$FileChooserParams;'
+callback='Landroid/webkit/ValueCallback;'
+prompt='Landroid/webkit/JsPromptResult;'
+intent='Landroid/content/Intent;'
+context='Landroid/content/Context;'
+bundle='Landroid/os/Bundle;'
+uri='Landroid/net/Uri;'
+resolver='Landroid/content/ContentResolver;'
+cv='Landroid/content/ContentValues;'
+output='Ljava/io/OutputStream;'
+obj='Ljava/lang/Object;'
+string='Ljava/lang/String;'
+strings='['+string
+origin='https://studio.invalid/'
+def init(c,t,reg,params=(),args=()):
+    c.new(reg,t);c.invoke(t,'<init>',('V',*params),[reg,*args],op=0x70)
+def eq(c,r,s,dst):
+    c.string(dst,s);c.invoke(string,'equals',('Z',obj),[dst,r],dst)
+def build(page):
+    d=Dex();d.cls(main,act);d.cls(chrome,wc)
+    owner=d.field(chrome,'owner',main)
+    picker=d.field(main,'picker',callback)
+    request=d.field(main,'request',perm)
+    vw=d.field(main,'view',web)
+    stream=d.field(chrome,'stream',output)
+    document=d.field(chrome,'document',uri)
+    for cls,parent in [(main,act),(chrome,wc)]:
+        c=Code(d,cls,'<init>',['V'])
+        c.invoke(parent,'<init>',['V'],[15],op=0x70);c.ret()
+    c=Code(d,main,'onCreate',['V',bundle])
+    call=c.invoke
+    call(act,'onCreate',['V',bundle],[14,15],op=0x6f)
+    c.const(0,1);call(act,'requestWindowFeature',['Z','I'],[14,0])
+    init(c,web,1,[context],[14]);c.put(1,14,vw)
+    init(c,chrome,2);c.put(14,2,owner)
+    call(web,'setWebChromeClient',['V',wc],[1,2])
+    call(web,'getSettings',[ws],[1],3)
+    c.const(4,0)
+    for name in ['setJavaScriptEnabled','setDomStorageEnabled','setBlockNetworkLoads']:
+        call(ws,name,['V','Z'],[3,0])
+    for name in ['setAllowFileAccess','setAllowContentAccess','setMediaPlaybackRequiresUserGesture']:
+        call(ws,name,['V','Z'],[3,4])
+    call(act,'setContentView',['V','Landroid/view/View;'],[14,1])
+    c.string(2,origin);c.string(3,page);c.string(4,'text/html');c.string(5,'UTF-8');c.const(6,0)
+    call(web,'loadDataWithBaseURL',['V',string,string,string,string,string],[1,2,3,4,5,6])
+    c.ret()
+    for event in ['onPause','onResume','onDestroy']:
+        c=Code(d,main,event,['V'])
+        c.invoke(act,event,['V'],[15],op=0x6f)
+        c.get(0,15,vw);c.zero(0,'end')
+        c.invoke(web,'destroy' if event=='onDestroy' else event,['V'],[0]);c.label('end');c.ret()
+    c=Code(d,chrome,'onPermissionRequest',['V',perm]);call=c.invoke
+    call(perm,'getOrigin',[uri],[15],0)
+    call(uri,'getHost',[string],[0],1);eq(c,1,'studio.invalid',2);c.zero(2,'deny')
+    call(uri,'getScheme',[string],[0],1);eq(c,1,'https',2);c.zero(2,'deny')
+    call(perm,'getResources',[strings],[15],0)
+    c.emit(0x0121);c.const(2,1);c.branch(0x33,0x21,'deny')
+    c.const(3,0);c.emit(0x0446,0x0300)
+    eq(c,4,'android.webkit.resource.VIDEO_CAPTURE',5);c.zero(5,'mic')
+    c.string(6,'android.permission.CAMERA');c.jump('ask')
+    c.label('mic');eq(c,4,'android.webkit.resource.AUDIO_CAPTURE',5);c.zero(5,'deny')
+    c.string(6,'android.permission.RECORD_AUDIO')
+    c.label('ask');c.get(7,14,owner)
+    call(context,'checkSelfPermission',['I',string],[7,6],8);c.nonzero(8,'need')
+    call(perm,'grant',['V',strings],[15,0]);c.ret()
+    c.label('need');c.get(8,7,request);c.nonzero(8,'deny');c.put(15,7,request)
+    c.emit(0x2123);c.ref('t',d.type(strings));c.emit(0x064d,0x0301)
+    c.const(9,11);call(act,'requestPermissions',['V',strings,'I'],[7,1,9]);c.ret()
+    c.label('deny');call(perm,'deny',['V'],[15]);c.ret()
+    c=Code(d,chrome,'onPermissionRequestCanceled',['V',perm])
+    c.get(0,14,owner);c.get(1,0,request);c.branch(0x33,0xf1,'end')
+    c.const(1,0);c.put(1,0,request);c.label('end');c.ret()
+    c=Code(d,main,'onRequestPermissionsResult',['V','I',strings,'[I']);call=c.invoke
+    call(act,'onRequestPermissionsResult',['V','I',strings,'[I'],[12,13,14,15],op=0x6f)
+    c.get(0,12,request);c.zero(0,'end');c.const(1,0);c.put(1,12,request)
+    c.emit(0xf221);c.zero(2,'deny')
+    c.emit(0x0244,0x010f);c.nonzero(2,'deny')
+    call(perm,'getResources',[strings],[0],3);call(perm,'grant',['V',strings],[0,3]);c.ret()
+    c.label('deny');call(perm,'deny',['V'],[0]);c.label('end');c.ret()
+    c=Code(d,chrome,'onShowFileChooser',['Z',web,callback,chooser]);call=c.invoke
+    c.get(0,12,owner);c.put(14,0,picker)
+    c.string(1,'android.intent.action.OPEN_DOCUMENT')
+    init(c,intent,2,[string],[1])
+    c.string(1,'android.intent.category.OPENABLE');call(intent,'addCategory',[intent,string],[2,1])
+    c.string(1,'*/*');call(intent,'setType',[intent,string],[2,1])
+    call(chooser,'getMode',['I'],[15],3);c.const(4,1);c.branch(0x33,0x43,'pick')
+    c.string(1,'android.intent.extra.ALLOW_MULTIPLE')
+    call(intent,'putExtra',[intent,string,'Z'],[2,1,4])
+    c.label('pick');c.const(3,12)
+    call(act,'startActivityForResult',['V',intent,'I'],[0,2,3]);c.ret(4)
+    c=Code(d,main,'onActivityResult',['V','I','I',intent]);call=c.invoke
+    call(act,'onActivityResult',['V','I','I',intent],[12,13,14,15],op=0x6f)
+    c.get(0,12,picker);c.zero(0,'done');c.const(1,0);c.put(1,12,picker)
+    c.const(2,-1);c.branch(0x33,0xe2,'send');c.zero(15,'send')
+    clip='Landroid/content/ClipData;';item='Landroid/content/ClipData$Item;'
+    call(intent,'getClipData',[clip],[15],2);c.zero(2,'single')
+    call(clip,'getItemCount',['I'],[2],3);c.const(4,16)
+    call('Ljava/lang/Math;','min',['I','I','I'],[3,4],3,0x71)
+    c.emit(0x3123);c.ref('t',d.type('['+uri));c.const(4,0)
+    c.label('loop');c.branch(0x35,0x34,'send')
+    call(clip,'getItem',[item,'I'],[2,4],5);call(item,'getUri',[uri],[5],6)
+    c.emit(0x064d,0x0401);c.emit(0x04d8,0x0104);c.jump('loop')
+    c.label('single');call(chooser,'parseResult',['['+uri,'I',intent],[14,15],1,0x71)
+    c.label('send');call(callback,'onReceiveValue',['V',obj],[0,1],op=0x72)
+    c.label('done');c.ret()
+    export_handler(d,owner,stream,document)
+    return d.build()
+
+def export_handler(d,owner,stream,document):
+    # Registers 10..15 are this, view, URL, message, defaultValue, result.
+    c=Code(d,chrome,'onJsPrompt',['Z',web,string,string,string,prompt]);call=c.invoke
+    c.get(0,10,owner)
+    call(context,'getContentResolver',[resolver],[0],1)
+    c.const(9,1)
+    c.label('start')
+    eq(c,12,origin,2);c.zero(2,'fail')
+    eq(c,13,'open',2);c.zero(2,'chunk')
+    c.get(2,10,stream);c.nonzero(2,'fail')
+    c.string(2,'smartCamera-[0-9]+[.](jpeg|png|webp|json|cube|zip|webm|mp4|pdf)')
+    call(string,'matches',['Z',string],[14,2],2);c.zero(2,'fail')
+    init(c,cv,2)
+    c.string(3,'_display_name');call(cv,'put',['V',string,string],[2,3,14])
+    c.string(3,'relative_path');c.string(4,'Download/smartCamera/')
+    call(cv,'put',['V',string,string],[2,3,4])
+    integer='Ljava/lang/Integer;'
+    c.string(3,'is_pending')
+    call(integer,'valueOf',[integer,'I'],[9],4,0x71);call(cv,'put',['V',string,integer],[2,3,4])
+    c.emit(0x0562);c.ref('f',d.field('Landroid/provider/MediaStore$Downloads;','EXTERNAL_CONTENT_URI',uri))
+    call(resolver,'insert',[uri,uri,cv],[1,5,2],6)
+    c.zero(6,'fail');c.put(6,10,document)
+    call(resolver,'openOutputStream',[output,uri],[1,6],7)
+    c.zero(7,'fail');c.put(7,10,stream);c.jump('ok')
+    c.label('chunk');c.get(2,10,stream);c.zero(2,'fail')
+    eq(c,13,'data',3);c.zero(3,'finish')
+    c.const(3,2);call('Landroid/util/Base64;','decode',['[B',string,'I'],[14,3],4,0x71)
+    call(output,'write',['V','[B'],[2,4]);c.jump('ok')
+    c.label('finish')
+    call(output,'close',['V'],[2]);c.const(3,0);c.put(3,10,stream)
+    eq(c,13,'finish',4);c.zero(4,'fail')
+    c.get(5,10,document);init(c,cv,6);c.string(7,'is_pending')
+    call(integer,'valueOf',[integer,'I'],[3],4,0x71);call(cv,'put',['V',string,integer],[6,7,4])
+    call(resolver,'update',['I',uri,cv,string,strings],[1,5,6,3,3],4)
+    c.zero(4,'fail');c.put(3,10,document)
+    c.label('ok');c.string(2,'ok');c.jump('confirm')
+    c.label('fail');c.get(5,10,document);c.zero(5,'bad')
+    c.const(3,0);call(resolver,'delete',['I',uri,string,strings],[1,5,3,3])
+    c.jump('bad')
+    c.label('catch');c.emit(0x080d)
+    c.label('bad');c.const(3,0);c.put(3,10,stream);c.put(3,10,document)
+    c.string(2,'error')
+    c.label('confirm');call(prompt,'confirm',['V',string],[15,2]);c.ret(9)
+    c.handler=('start','catch','catch')

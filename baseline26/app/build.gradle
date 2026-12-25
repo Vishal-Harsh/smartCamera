@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' version '9.2.0' }
+android {
+    namespace = 'in.smartcamera.photo'
+    compileSdk = 37
+    defaultConfig {
+        applicationId = 'in.smartcamera.photo.full'
+        minSdk = 31
+        testInstrumentationRunner = 'in.smartcamera.photo.Smoke'
+        targetSdk = 35
+        versionCode = 26
+        versionName = '2.6'
+    }
+    sourceSets {
+        main {
+            assets.setSrcDirs(['src/main/filters'])
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    implementation 'com.google.mlkit:segmentation-selfie:16.0.0-beta6'
+    implementation 'com.google.mlkit:image-labeling:17.0.9'
+    implementation 'androidx.concurrent:concurrent-futures:1.1.0'
+    implementation 'androidx.activity:activity:1.10.1'
+    for (lib in ['camera-camera2','camera-lifecycle','camera-view','camera-extensions']) {
+        implementation "androidx.camera:$lib:1.6.2"
+    }
+}
+

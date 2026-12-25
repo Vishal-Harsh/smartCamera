@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+const html=require('node:fs').readFileSync('ColourLab.html','utf8');
+const script=html.split('<script>')[1].split('</script>')[0];
+new Function(script);
+const {match,apply,stats,encode}=new Function(script.slice(script.indexOf('function stats'),script.indexOf('function update'))+';return {match,apply,stats,encode}')();
+const neutral=new Uint8ClampedArray([64,64,64,255,128,128,128,255,192,192,192,255]);
+const warm=new Uint8ClampedArray([96,56,36,255,160,120,96,255,224,184,160,255]);
+const grade=match(stats(neutral),stats(warm));
+const result=neutral.slice();
+apply(result,grade,0);
+assert.deepEqual(result,neutral);
+apply(result,grade,1);
+assert.ok(result[0]>result[2]&&result[4]>result[6]);
+const code=encode(grade,1);
+assert.equal(code.length,68);
+console.log(code);

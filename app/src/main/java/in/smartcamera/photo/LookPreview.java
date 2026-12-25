@@ -2,6 +2,7 @@ package in.smartcamera.photo;
 
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.RenderEffect;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -18,6 +19,8 @@ final class LookPreview {
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final Runnable draw=this::render;
     private final Runnable failure;
+    private final ColorDrawable zoomTint=new ColorDrawable(android.graphics.Color.BLACK);
+    private int tintLook=-1;
     private PhotoLooks.Selection selected;
     private GpuLook gpu;
     private boolean warm;
@@ -44,6 +47,16 @@ final class LookPreview {
     }
     private void refresh(){
         if(paused||closed)return;
+        if(ZoomFilters.contains(index)&&amount>0){
+            if(tintLook!=index){
+                zoomTint.setColorFilter(new ColorMatrixColorFilter(ZoomFilters.matrix(index,100)));
+                tintLook=index;
+            }
+            zoomTint.setAlpha(Math.round(ZoomFilters.PREVIEW_ALPHA*amount/100f));
+            if(camera.getForeground()!=zoomTint)camera.setForeground(zoomTint);
+            return;
+        }
+        if(camera.getForeground()==zoomTint)camera.setForeground(null);
         if(index==0||amount<=0){
             camera.setRenderEffect(null);
             if(index==0){gpu=null;selected=null;}
@@ -89,10 +102,11 @@ final class LookPreview {
         // Optical and illustration effects are rendered in full when the shutter fires.
         camera.setRenderEffect(RenderEffect.createColorFilterEffect(new ColorMatrixColorFilter(s.previewMatrix())));
     }
-    boolean readyForTest(){return !loading&&!posted&&(index==0||amount==0||selected!=null);}
+    boolean readyForTest(){return !loading&&!posted&&(index==0||amount==0||selected!=null||camera.getForeground()==zoomTint);}
     void pause(){
         paused=true;camera.removeCallbacks(draw);posted=false;
         camera.setRenderEffect(null);gpu=null;selected=null;
+        if(camera.getForeground()==zoomTint)camera.setForeground(null);
     }
     void resume(){paused=false;refresh();}
     void close(){closed=true;pause();worker.shutdown();}

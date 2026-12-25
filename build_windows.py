@@ -1,5 +1,5 @@
 """Run on a connected Windows PC with Android SDK installed. Safe to rerun."""
-import os, subprocess, re, hashlib, sys, zipfile, urllib.request, shutil, secrets
+import os, subprocess, re, hashlib, sys, zipfile, shutil
 from pathlib import Path
 
 root=Path(__file__).resolve().parent
@@ -25,6 +25,8 @@ def sign_personal(tools):
         if not match:raise SystemExit('Cannot establish signing identity.')
         return match.group(1).lower()
     previous=root/'dist/smartCamera-2.6.apk'
+    if not previous.is_file():
+        previous=root/'baseline26/dist/smartCamera-2.6.apk'
     if not previous.is_file() or certificate(previous)!=certificate(signed):
         raise SystemExit('Signing certificate differs from 2.6. No upgrade published.')
     return signed
@@ -49,7 +51,6 @@ def main():
             break
     else:raise SystemExit('Install a JDK 17 or 21, or use Android Studio with a bundled JDK 17 or 21.')
     print('Using',android,'and',java,flush=True)
-    manager=android/'cmdline-tools/latest/bin/sdkmanager.bat'
     tools=android/'build-tools/36.0.0'
     if not any((android/'platforms'/v/'android.jar').exists() for v in ['android-37.0','android-37']) or not (tools/'apksigner.bat').exists():
         raise SystemExit('In Android Studio SDK Manager install Android SDK Platform 37 and Build-Tools 36.0.0.')

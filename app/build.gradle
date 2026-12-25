@@ -1,18 +1,35 @@
 plugins { id 'com.android.application' version '9.2.0' }
+def camera2Workspace = providers.gradleProperty('camera2Workspace').orNull
+def phoneAbi = providers.gradleProperty('phoneAbi').orNull
+if (phoneAbi && !(phoneAbi in ['arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86'])) {
+    throw new GradleException("Unsupported phoneAbi: " + phoneAbi)
+}
+if (camera2Workspace) {
+    layout.buildDirectory.set(file(camera2Workspace + '/build'))
+}
 android {
     namespace = 'in.smartcamera.photo'
     compileSdk = 37
     defaultConfig {
-        applicationId = 'in.smartcamera.photo.full'
+        applicationId = camera2Workspace ? 'in.smartcamera.photo' : 'in.smartcamera.photo.full'
         minSdk = 31
         testInstrumentationRunner = 'in.smartcamera.photo.Smoke'
         targetSdk = 35
-        versionCode = 27
-        versionName = '2.7'
+        versionCode = camera2Workspace ? 5 : 27
+        versionName = camera2Workspace ? '0.5' : '2.7'
+        if (phoneAbi) {
+            ndk.abiFilters.add(phoneAbi)
+        }
     }
     sourceSets {
         main {
             assets.setSrcDirs(['src/main/filters'])
+            if (camera2Workspace) {
+                manifest.srcFile(camera2Workspace + '/AndroidManifest.xml')
+                assets.srcDir('src/main/assets')
+                java.srcDirs(rootProject.file('native'), rootProject.file('legacy/android'))
+                java.exclude('**/MainActivity.java', '**/GalleryActivity.java', '**/LookPreview.java', '**/GpuLook.java')
+            }
         }
     }
     compileOptions {
@@ -23,10 +40,12 @@ android {
 dependencies {
     implementation 'com.google.mlkit:segmentation-selfie:16.0.0-beta6'
     implementation 'com.google.mlkit:image-labeling:17.0.9'
-    implementation 'androidx.concurrent:concurrent-futures:1.1.0'
-    implementation 'androidx.activity:activity:1.10.1'
-    for (lib in ['camera-camera2','camera-lifecycle','camera-view','camera-extensions']) {
-        implementation "androidx.camera:$lib:1.6.2"
+    if (!camera2Workspace) {
+        implementation 'androidx.concurrent:concurrent-futures:1.1.0'
+        implementation 'androidx.activity:activity:1.10.1'
+        for (lib in ['camera-camera2','camera-lifecycle','camera-view','camera-extensions']) {
+            implementation "androidx.camera:$lib:1.6.2"
+        }
     }
 }
 

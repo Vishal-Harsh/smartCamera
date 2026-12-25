@@ -15,9 +15,10 @@ final class HighResPhoto {
         BitmapFactory.decodeFile(winner.getPath(),bounds);
         long nativePixels=(long)bounds.outWidth*bounds.outHeight;
         if(nativePixels<=0)throw new IOException("Invalid JPEG");
-        // Keep native samples for small/medium sensors where the memory budget allows it.
+        // Keep full-resolution input arrays for small sensors. For larger captures,
+        // align at a bounded resolution and decode the original separately for export.
         long allowance=Math.max(0,Enhancer.freeHeap()-44L*1024*1024);
-        boolean nativeFusion=files.size()>1&&nativePixels<=12500000&&nativePixels*(files.size()==2?23:27)<allowance;
+        boolean nativeFusion=files.size()>1&&nativePixels<=4000000&&nativePixels*(files.size()==2?23:27)<allowance;
         int work=nativeFusion?(int)nativePixels:(int)Math.min(Math.min(nativePixels,files.size()>1?1800000:640000),Math.max(160000,allowance/40));
         Bitmap thumb=Enhancer.load(winner,work);
         int w=thumb.getWidth(),h=thumb.getHeight();
@@ -70,7 +71,7 @@ final class HighResPhoto {
         frames.clear();
         if(constrained.getAsBoolean())return null;
         long available=Math.max(0,Enhancer.freeHeap()-36L*1024*1024);
-        long target=Detail.targetPixels(nativePixels,available);
+        long target=Math.min(24000000L,Detail.targetPixels(nativePixels,available));
         if(target<Math.min(nativePixels,200000))return null;
         // Never use a small decoded alignment image for a high-resolution output.
         Bitmap out=ImageDecoder.decodeBitmap(ImageDecoder.createSource(winner),(d,info,src)->{

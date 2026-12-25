@@ -1,5 +1,5 @@
 """Run on a connected Windows PC with Android SDK installed. Safe to rerun."""
-import os, subprocess, re, hashlib, sys, zipfile, urllib.request, shutil, secrets
+import os, subprocess, re, hashlib, sys, zipfile, urllib.request, shutil
 from pathlib import Path
 
 root=Path(__file__).resolve().parent
@@ -25,6 +25,8 @@ def sign_personal(tools):
         if not match:raise SystemExit('Cannot establish signing identity.')
         return match.group(1).lower()
     previous=root/'dist/smartCamera-2.5.apk'
+    if not previous.is_file():
+        previous=root.parent/'dist/smartCamera-2.5.apk'
     if not previous.is_file() or certificate(previous)!=certificate(signed):
         raise SystemExit('Signing certificate differs from 2.5. No upgrade published.')
     return signed

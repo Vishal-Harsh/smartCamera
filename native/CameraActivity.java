@@ -447,7 +447,7 @@ public final class CameraActivity extends Activity implements TextureView.Surfac
                     label+=copy==null?" · People edit skipped":b.people==1?" + Portrait":" + Group";
                 }
                 if(b.clean&&files.size()>1&&!limited()){
-                    copy=Stack.merge(getContentResolver(),files,winner,b.name,b.grade);
+                    copy=Stack.merge(getContentResolver(),files,winner,b.name,b.grade,false);
                     if(copy!=null)label+=" + Clean";
                 }
                 if(copy==null&&b.grade!=null){copy=Photos.publish(getContentResolver(),winner,b.name+"_grade",b.grade);label+=" + look";}

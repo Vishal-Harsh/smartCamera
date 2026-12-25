@@ -49,7 +49,46 @@ public class QualityTest {
         check(RawFusion.align(raw,flat,raw,flat)==null,"ambiguous RAW registration");
         check(!RawFusion.valid(new RawFusion.Frame(null,w,h,Double.NaN,4095,new int[4])),"RAW NaN");
         check(RawFusion.align(raw,flat,raw,ByteBuffer.allocate(2))==null,"truncated Bayer buffer");
-        System.out.println("Quality regressions passed including skin, motion, glare, clipping, advice, blur and RAW ambiguity");
+        verifyStagedDng();
+        verifyZoomFilters();
+        System.out.println("Quality regressions passed including skin, motion, glare, clipping, advice, blur, RAW ambiguity and interrupted DNG writes");
+    }
+    private static void verifyZoomFilters(){
+        int first=ZoomFilters.FIRST;
+        check(ZoomFilters.END-first==42&&ZoomFilters.name(ZoomFilters.END-1).equals("Retro 12"),"Zoom preset inventory");
+        float[] popular=ZoomFilters.matrix(first,100);
+        check(Math.abs(popular[0]-1.79256f)<.00001f&&popular[4]==10&&popular[9]==10&&popular[14]==10,"Popular 1 matrix");
+        float[] adventure=ZoomFilters.matrix(first+10,100);
+        check(Math.abs(adventure[4]-40)<.00001f&&adventure[9]==16&&adventure[14]==-44,"Adventure 1 matrix composition");
+        float[] identity=ZoomFilters.matrix(first,0);
+        for(int i=0;i<identity.length;i++){
+            check(identity[i]==(i%6==0&&i<19?1:0),"Zoom strength zero");
+        }
+        var names=new HashSet<String>();
+        for(int i=first;i<ZoomFilters.END;i++){
+            float[] matrix=ZoomFilters.matrix(i,100);
+            check(matrix[18]==1&&names.add(ZoomFilters.name(i)),"Zoom alpha or preset name");
+        }
+    }
+    private static void verifyStagedDng() throws Exception {
+        var file=java.nio.file.Files.createTempFile("staged-dng",".part");
+        try {
+            for (var order : new ByteOrder[]{ByteOrder.LITTLE_ENDIAN,ByteOrder.BIG_ENDIAN}) {
+                var dng=ByteBuffer.allocate(74).order(order);
+                dng.putShort((short)(order==ByteOrder.LITTLE_ENDIAN?0x4949:0x4d4d));
+                dng.putShort((short)42).putInt(8).putShort((short)3);
+                dng.putShort((short)273).putShort((short)4).putInt(2).putInt(50);
+                dng.putShort((short)279).putShort((short)4).putInt(2).putInt(58);
+                dng.putShort((short)50706).putShort((short)1).putInt(4).put(new byte[]{1,4,0,0});
+                dng.putInt(0).putInt(66).putInt(70).putInt(4).putInt(4);
+                java.nio.file.Files.write(file,dng.array());
+                check(StagedDng.complete(file.toFile()),"complete DNG left pending");
+                java.nio.file.Files.write(file,Arrays.copyOf(dng.array(),73));
+                check(!StagedDng.complete(file.toFile()),"truncated DNG accepted");
+            }
+        } finally {
+            java.nio.file.Files.delete(file);
+        }
     }
     static int chroma(int a,int p){
         return Math.abs(PhotoLooks.r(a)-PhotoLooks.g(a)-PhotoLooks.r(p)+PhotoLooks.g(p))+

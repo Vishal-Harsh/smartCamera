@@ -9,6 +9,9 @@ import java.nio.file.Files;
 
 final class Photos {
     static Uri publish(ContentResolver resolver, File file, String name, float[] matrix) throws IOException {
+        return publish(resolver,file,name,matrix,95);
+    }
+    static Uri publish(ContentResolver resolver, File file, String name, float[] matrix, int quality) throws IOException {
         if(!file.isFile()||file.length()==0)throw new IOException("Missing image data");
         boolean dng=file.getName().endsWith(".dng");
         ContentValues v = new ContentValues();
@@ -26,7 +29,7 @@ final class Photos {
                 if(matrix==null){
                     long copied=Files.copy(file.toPath(),out);
                     if(copied!=file.length())throw new IOException("Incomplete image");
-                }else render(file,out,matrix);
+                }else render(file,out,matrix,quality);
                 out.flush();out.getFD().sync();
             }
             if(matrix==null)try(var check=resolver.openFileDescriptor(uri,"r")){
@@ -42,7 +45,7 @@ final class Photos {
         }
     }
 
-    private static void render(File f, OutputStream out, float[] matrix) throws IOException {
+    private static void render(File f, OutputStream out, float[] matrix, int quality) throws IOException {
         Bitmap b = ImageDecoder.decodeBitmap(ImageDecoder.createSource(f),(decoder,info,src)->{
             decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
             decoder.setMutableRequired(true);
@@ -64,7 +67,7 @@ final class Photos {
                     canvas.drawBitmap(strip,0,y,p);
                 }
             } finally { strip.recycle(); }
-            if (!b.compress(Bitmap.CompressFormat.JPEG,95,out)) throw new IOException("Encode failed");
+            if (!b.compress(Bitmap.CompressFormat.JPEG,quality,out)) throw new IOException("Encode failed");
         } finally { b.recycle(); }
     }
 }

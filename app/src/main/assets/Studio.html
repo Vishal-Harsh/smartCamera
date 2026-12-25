@@ -1971,8 +1971,11 @@ function initMotion(){
  });
 }
 'use strict';
+let cameraRequest=0;
+let cameraStarting=false;
 function unfreeze(){freeze=null;$('freeze').textContent='Freeze outside';$('freeze').classList.remove('on')}
 function stopLive(){
+ cameraRequest++;
  resetPreview();
  if(recording){stopRecording()}
  stopInterval();unfreeze();clearMotion();rack=null;cinemaGain=0;
@@ -2051,16 +2054,23 @@ function hardware(track){
  if(!count)area.append('Manual controls unavailable on this stream.');
 }
 async function startCamera(){
+ if(cameraStarting)return;
  if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera access unavailable here. Open in Chrome or import photos.');
  stopLive();
+ const request=cameraRequest;
  const req={facingMode:{ideal:$('facing').value},width:{ideal:+$('res').value},frameRate:{ideal:30}};
+ cameraStarting=true;
  try{
-  stream=await navigator.mediaDevices.getUserMedia({video:req,audio:false});
+  const candidate=await navigator.mediaDevices.getUserMedia({video:req,audio:false});
+  if(request!==cameraRequest||document.hidden){candidate.getTracks().forEach(t=>t.stop());return}
+  stream=candidate;
   video.srcObject=stream;video.playbackRate=1;await video.play();
+  if(request!==cameraRequest)return;
   kind='LIVE';liveLimit=800;fpsTime=performance.now();framesSeen=0;
   $('start').textContent=lang?'बंद':'Stop';
   hardware(stream.getVideoTracks()[0]);rail();say('Camera active · Tap the shutter to keep a frame');
- }catch(e){stopLive();throw e}
+ }catch(e){if(request===cameraRequest){stopLive();throw e}}
+ finally{cameraStarting=false}
 }
 async function countdown(){
  for(let n=+$('timer').value;n>0;n--){say('Capture in '+n+' s');await wait(1000);if(document.hidden)throw Error('Timer cancelled')}
@@ -2117,6 +2127,7 @@ async function record(){
  if(!window.MediaRecorder||!picture.captureStream)throw Error('This browser cannot record canvas video');
  if(busy||recorder)return;
  busy=true;
+ let output;
  try{
   held=false;$('original').classList.remove('on');
   if($('mic').checked)audioStream=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -2127,7 +2138,7 @@ async function record(){
   const first=compose(video,limit,false,true);
   recordCanvas=canvas(Math.max(2,first.width&~1),Math.max(2,first.height&~1));
   ctx(recordCanvas).drawImage(first,0,0,recordCanvas.width,recordCanvas.height);
-  const output=recordCanvas.captureStream(+$('fps').value);
+  output=recordCanvas.captureStream(+$('fps').value);
   if(audioStream)output.addTrack(audioStream.getAudioTracks()[0]);
   const type=['video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
   if(!type)throw Error('No supported recorder format');
@@ -2142,13 +2153,16 @@ async function record(){
    output.getTracks().forEach(t=>t.stop());releaseMic();recording=false;recordCanvas=null;
    $('record').classList.remove('live');$('record').textContent=lang?'● वीडियो':'● Video';
    $('videoSize').disabled=false;unfreeze();
-   if(journal)await journal.flush();recorder=null;
+   try{if(journal)await journal.flush()}finally{recorder=null}
    if(failed||!bytes)throw Error('Empty recording');
    await deliver(new Blob(chunks,{type}),fileName(type.startsWith('video/mp4')?'mp4':'webm'));
   });
   r.start(500);recording=true;$('record').classList.add('live');$('record').textContent='■ Stop';$('videoSize').disabled=true;
   say('Recording · '+recordCanvas.width+' × '+recordCanvas.height+' · '+(audioStream?'microphone':'silent'));
- }catch(e){releaseMic();recording=false;recorder=null;throw e}finally{busy=false}
+ }catch(e){
+  output?.getVideoTracks().forEach(t=>t.stop());
+  releaseMic();recording=false;recordCanvas=null;recorder=null;throw e;
+ }finally{busy=false}
 }
 function initCapture(){
  files('file',async a=>{
@@ -2169,7 +2183,7 @@ function initCapture(){
   }finally{busy=false}
  });
  on('start',async()=>{if(recording||busy)return;if(moving()){stopLive();say('Camera or clip closed')}else await startCamera()});
- on('switch',async()=>{if(recording||busy)return;$('facing').selectedIndex=1-$('facing').selectedIndex;await startCamera()});
+ on('switch',async()=>{if(recording||busy||cameraStarting)return;$('facing').selectedIndex=1-$('facing').selectedIndex;await startCamera()});
  on('shutter',capture);on('record',record);
  on('stack',()=>stack(false));on('burst',()=>stack(true));
  const notes={Glass:'Suppress moving reflections using three or more aligned views. Fixed glare will remain.',Astro:'Align stars, reject bright outliers and lift faint details. Use a tripod and at least three short sky exposures.',Drizzle:'Experimental 2× reconstruction. Needs a static subject with tiny camera movements. More pixels do not guarantee extra detail.',Best:'Ranks detail and clipping. Does not check faces.',Clean:'Average stable pixels to reduce noise.',Night:'Merge stable pixels and brighten shadows. Brace the camera.', 'Star trails':'Brightest-pixel stack without alignment. Use a tripod and spaced exposures.',Fusion:'Blend bracketed inputs using midtone weights. Provide different exposures for best results.',Focus:'Select sharper pixels from a focus sweep.',Erase:'Median stack to suppress moving people. Use three or more frames.',Ghost:'Average movement into translucent trails.',Trails:'Retain the brightest pixels for light painting.'};
@@ -2196,8 +2210,11 @@ function initCapture(){
   },+$('interval').value*1000);$('lapse').textContent='Stop interval';
  });
  on('empty',()=>{strip=[];active=-1;still=sample();if(!moving())kind='SAMPLE';rail();thumbnails();refresh();say('Strip cleared')});
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&moving()){if(stream)stopLive();else{if(recording)stopRecording();video.pause()}}});
- window.addEventListener('pagehide',()=>{if(moving())stopLive()});
+ document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)return;
+  if(stream)stopLive();else{cameraRequest++;if(clip){if(recording)stopRecording();video.pause()}}
+ });
+ window.addEventListener('pagehide',()=>{if(moving())stopLive();else cameraRequest++});
 }
 
 'use strict';

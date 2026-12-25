@@ -43,14 +43,14 @@ public final class GalleryActivity extends Activity {
         root=RetroUi.screen(this);
         LinearLayout header=RetroUi.row(root,49);
         back=RetroUi.control(header,"Camera",this::goBack);
-        TextView title=RetroUi.label(this,"PHOTO ARCHIVE");
+        TextView title=RetroUi.label(this,"Gallery");
         header.addView(title,new LinearLayout.LayoutParams(0,-1,2));
         display=RetroUi.label(this,"Reading photos…");
         RetroUi.display(display);
         root.addView(display,-1,RetroUi.dp(this,42));
         frame=new FrameLayout(this);
-        frame.setBackground(RetroUi.plate(this,RetroUi.INK,RetroUi.TEAL,2));
-        int inset=RetroUi.dp(this,6);
+        frame.setBackground(RetroUi.plate(this,RetroUi.INK,RetroUi.PANEL,1));
+        int inset=RetroUi.dp(this,8);
         frame.setPadding(inset,inset,inset,inset);
         root.addView(frame,new LinearLayout.LayoutParams(-1,0,1));
         grid=new GridView(this);
@@ -125,8 +125,11 @@ public final class GalleryActivity extends Activity {
         delete.setEnabled(false);
         back.setText(R.string.gallery_button);
         display.setText(R.string.loading_image);
-        int limit=Math.max(getResources().getDisplayMetrics().widthPixels,getResources().getDisplayMetrics().heightPixels);
+        int viewWidth=frame.getWidth()>0?frame.getWidth():getResources().getDisplayMetrics().widthPixels;
+        int viewHeight=frame.getHeight()>0?frame.getHeight():getResources().getDisplayMetrics().heightPixels;
+        int limit=Math.max(viewWidth,viewHeight);
         io.execute(()->{
+            if(token!=request)return;
             Bitmap photo=null;
             final int[] dimensions={0,0};
             String kind="ORIGINAL",paired=null;
@@ -136,7 +139,7 @@ public final class GalleryActivity extends Activity {
                     if(n.matches("(SC|Best|Pro)_[0-9]+_(Look|SR|Night|HDR|Portrait|Glass|Focus|Astro)\\.jpg"))
                         paired=n.substring(0,n.lastIndexOf('_'));
                     if(n.matches("Best_[0-9]+[.]jpg"))kind="BEST SHOT";
-                    else if(n.endsWith("_Look.jpg"))kind="FILM / CINEMA";
+                    else if(n.endsWith("_Look.jpg"))kind="FILTERED";
                     else if(n.endsWith("_SR.jpg"))kind="ENHANCED";
                     else if(n.endsWith(".dng"))kind="RAW";
                     else if(n.matches(".*_(Night|HDR|Portrait|Glass|Focus|Astro)\\.jpg"))kind="PROCESSED";
@@ -147,7 +150,7 @@ public final class GalleryActivity extends Activity {
                 photo=ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(),uri),(decoder,info,src)->{
                     int w=info.getSize().getWidth(),h=info.getSize().getHeight();
                     dimensions[0]=w;dimensions[1]=h;
-                    double scale=Math.min(1,(double)limit/Math.max(w,h));
+                    double scale=Math.min(1,Math.min((double)viewWidth/w,(double)viewHeight/h));
                     decoder.setTargetSize(Math.max(1,(int)(w*scale)),Math.max(1,(int)(h*scale)));
                 });
             }catch(IOException|RuntimeException e){android.util.Log.w("smartCamera","Open photo",e);}
@@ -169,7 +172,7 @@ public final class GalleryActivity extends Activity {
                 if(matches.size()!=1)return;
                 Bitmap base=ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(),matches.get(0)),(d,info,source)->{
                     int w=info.getSize().getWidth(),h=info.getSize().getHeight();
-                    double scale=Math.min(1,(double)limit/Math.max(w,h));
+                    double scale=Math.min(1,Math.min((double)viewWidth/w,(double)viewHeight/h));
                     d.setTargetSize(Math.max(1,(int)(w*scale)),Math.max(1,(int)(h*scale)));
                 });
                 runOnUiThread(()->{
@@ -242,7 +245,10 @@ public final class GalleryActivity extends Activity {
             ImageView tile=recycled==null?new ImageView(GalleryActivity.this):(ImageView)recycled;
             tile.setLayoutParams(new AbsListView.LayoutParams(-1,RetroUi.dp(GalleryActivity.this,108)));
             tile.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            tile.setBackgroundColor(RetroUi.BLUE);
+            if(recycled==null){
+                tile.setBackground(RetroUi.plate(GalleryActivity.this,RetroUi.BLUE,RetroUi.PANEL,0));
+                tile.setClipToOutline(true);
+            }
             tile.setContentDescription("Open photo "+(position+1));
             tile.setImageDrawable(null);
             Uri uri=getItem(position);

@@ -32,7 +32,7 @@ public final class ProActivity extends Activity {
     private final Runnable waitForBackup=()->{backupExpired=true;savePair(this.generation);};
     private Surface surface;
     private TextureView preview;
-    private TextView status,readings,reset;
+    private TextView status,readings;
     private long lastReading;
     private final CameraCaptureSession.CaptureCallback meter=new CameraCaptureSession.CaptureCallback(){
         @Override public void onCaptureCompleted(CameraCaptureSession s,CaptureRequest q,TotalCaptureResult r){
@@ -150,8 +150,8 @@ public final class ProActivity extends Activity {
         LinearLayout root=RetroUi.screen(this);
         LinearLayout header=RetroUi.row(root,48);
         RetroUi.control(header,"Camera",()->{if(!busy)finish();});
-        reset=RetroUi.control(header,"Reset",this::resetPro);
-        header.addView(RetroUi.label(this,"PRO"),new LinearLayout.LayoutParams(0,-1,.6f));
+        RetroUi.control(header,"Reset",this::resetPro);
+        header.addView(RetroUi.label(this,"Pro"),new LinearLayout.LayoutParams(0,-1,.6f));
         RetroUi.control(header,"Scopes",()->{
             if(scopes==null)return;
             new android.app.AlertDialog.Builder(this).setTitle("Viewfinder")
@@ -163,8 +163,9 @@ public final class ProActivity extends Activity {
         RetroUi.display(status);
         root.addView(status,-1,RetroUi.dp(this,44));
         FrameLayout holder=new FrameLayout(this);
-        holder.setBackground(RetroUi.plate(this,RetroUi.INK,RetroUi.TEAL,2));
-        int inset=RetroUi.dp(this,6);
+        holder.setBackground(RetroUi.plate(this,0xff090a0e,RetroUi.PANEL,0));
+        holder.setClipToOutline(true);
+        int inset=RetroUi.dp(this,4);
         holder.setPadding(inset,inset,inset,inset);
         root.addView(holder,new LinearLayout.LayoutParams(-1,0,1));
         preview=new TextureView(this);

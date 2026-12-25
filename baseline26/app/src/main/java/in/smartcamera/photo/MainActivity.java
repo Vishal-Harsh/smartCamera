@@ -245,7 +245,6 @@ public class MainActivity extends ComponentActivity {
     private boolean currentCamera(int generation){
         return generation==cameraGeneration&&!paused&&!isDestroyed()&&!isFinishing();
     }
-    private android.content.SharedPreferences prefs;
     private void highlight(TextView control,boolean selected){RetroUi.selected(control,selected);}
     private int dp(int value){return RetroUi.dp(this,value);}
     void message(String text){status.setText(text);}

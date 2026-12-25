@@ -1,9 +1,9 @@
 """Run offline checks without the Android SDK. Does not type-check Android dependencies."""
-import pathlib, subprocess, tempfile, zipfile, xml.etree.ElementTree as ET, sys
+import pathlib, subprocess, tempfile, zipfile, xml.etree.ElementTree as ET
 root=pathlib.Path(__file__).resolve().parent
-def run(*args):
-    subprocess.run(args,check=True,cwd=root)
-run(sys.executable,'studio/build.py')
+repo=root.parent
+def run(*args,cwd=root):
+    subprocess.run(args,check=True,cwd=cwd)
 for path in (root/'app/src/main').rglob('*.xml'):
     ET.parse(path)
 with tempfile.TemporaryDirectory() as d:
@@ -11,13 +11,13 @@ with tempfile.TemporaryDirectory() as d:
     archive=folder/'test.zip'
     run('node','tests/studio.cjs',archive)
     run('node','tests/smoke.cjs')
-    run('node','tests/imaging.cjs')
-    run('node','tests/enhance.cjs')
+    run('node',root/'tests/imaging.cjs',cwd=repo)
+    run('node',root/'tests/enhance.cjs',cwd=repo)
     with zipfile.ZipFile(archive) as z:
         assert z.testzip() is None and z.read('one.txt')==b'test' and z.read('two.txt')==b'12345'
-    code=subprocess.check_output(['node','tests/lab.cjs'],cwd=root,text=True).strip()
+    code=subprocess.check_output(['node',root/'tests/lab.cjs'],cwd=repo,text=True).strip()
     src=root/'app/src/main/java/in/smartcamera/photo'
-    legacy=root/'legacy/android'
+    legacy=repo/'legacy/android'
     run('javac','-encoding','UTF-8','--release','17','-d',folder,'tests/Check.java','tests/BurstTest.java','tests/PhotoLooksTest.java','tools/BakeLooks.java','tests/DetailTest.java',src/'Detail.java',src/'RawFusion.java',src/'PhotoLooks.java',legacy/'Looks.java',legacy/'Recipe.java',src/'Burst.java')
     run('java','-Dfile.encoding=UTF-8','-cp',folder,'Check',code)
     run('java','-cp',folder,'BurstTest')

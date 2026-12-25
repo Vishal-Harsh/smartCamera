@@ -161,7 +161,18 @@ public final class Smoke extends Instrumentation {
             if(!(a.equals(b.replace("_Look",""))||b.equals(a.replace("_Look","")))||a.equals(b))
                 throw new AssertionError("Original and look naming: "+a+" / "+b);
             result.putString("Look capture pair","passed");
+            runOnMainSync(()->camera.setLook(ZoomFilters.FIRST,100));
+            await(60,()->camera.lookReadyForTest()&&camera.preview.getForeground()!=null);
+            var beforeZoom=Library.photos(ctx,null);
+            runOnMainSync(camera::shoot);
+            await(240,()->!camera.busy);
+            var zoomPhotos=new ArrayList<>(Library.photos(ctx,null));
+            zoomPhotos.removeAll(beforeZoom);
+            if(zoomPhotos.size()!=2||!name(ctx,zoomPhotos.get(0)).endsWith("_Look.jpg"))
+                throw new AssertionError("Expected original plus Zoom matrix copy");
             runOnMainSync(()->camera.setLook(0,100));
+            await(60,()->camera.preview.getForeground()==null);
+            result.putString("Zoom filters","Preview tint, saved matrix copy, and Original passed");
             }
             runOnMainSync(camera::stopCamera);
             ProActivity pro=(ProActivity)startActivitySync(new Intent(ctx,ProActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -197,7 +208,8 @@ public final class Smoke extends Instrumentation {
                         if(stream.read(header)!=4||header[0]!='I'||header[1]!='I'||header[2]!=42||header[3]!=0)
                             throw new AssertionError("TIFF signature missing");
                     }
-                    result.putString("Pro RAW","DNG row and TIFF header passed");
+                    verifyInterruptedDng(ctx,rawAdded.get(0));
+                    result.putString("Pro RAW","DNG row, TIFF header and interrupted rename recovery passed");
                     }
                     runOnMainSync(pro::resetPro);
                     await(120,pro::readyForTest);
@@ -261,6 +273,32 @@ public final class Smoke extends Instrumentation {
             if(c==null||!c.moveToFirst())throw new AssertionError("Missing photo");
             return c.getString(0);
         }
+    }
+
+    private void verifyInterruptedDng(Context ctx,android.net.Uri original) throws Exception {
+        File folder=Library.begin(ctx,"Pro_"+System.currentTimeMillis());
+        try(var input=ctx.getContentResolver().openInputStream(original)){
+            java.nio.file.Files.copy(input,new File(folder,"writing.part").toPath());
+        }finally{
+            Library.finish(folder,false);
+        }
+        var before=Library.photos(ctx,null);
+        Library.recover(ctx);
+        Library.recover(ctx);
+        var recovered=new ArrayList<>(Library.photos(ctx,null));
+        recovered.removeAll(before);
+        if(folder.exists()||recovered.size()!=1||!name(ctx,recovered.get(0)).equals(folder.getName()+".dng"))
+            throw new AssertionError("Interrupted DNG rename");
+        try(var expected=ctx.getContentResolver().openInputStream(original);
+            var actual=ctx.getContentResolver().openInputStream(recovered.get(0))){
+            byte[] chunk;
+            do{
+                chunk=expected.readNBytes(32768);
+                if(!java.util.Arrays.equals(chunk,actual.readNBytes(32768)))
+                    throw new AssertionError("Recovered DNG bytes changed");
+            }while(chunk.length!=0);
+        }
+        if(!Library.deleteOwned(ctx,recovered.get(0)))throw new AssertionError("Cannot remove recovery test DNG");
     }
 
     private void await(int attempts,java.util.function.BooleanSupplier condition)throws InterruptedException{

@@ -1,3 +1,7 @@
+## Current Android build (2.7)
+
+On Windows, run `Build-Windows.cmd` for a debug build. It expects Android SDK Platform 37, Build Tools 36.0.0, a compatible JDK, and cached Gradle 9.4.1. For a personal upgrade, run `python build_windows.py --personal` with the existing signing key and previous 2.6 APK.
+
 ## smartCamera 2.6 · offline preview
 
 Photo → Looks still offers Original and the same 16 reference looks. The APK now includes the precomputed 33×33×33 RGB tables (1,726,890 bytes total with metadata). Choosing Original skips loading. Only two recent tables are cached, about 281 KiB of raw ARGB table data, excluding the active preview texture and any pending capture. The worker loads a table once per cache miss. Dragging Strength reuses the table and coalesces preview changes at the next display frame. Capture uses the look and strength selected at shutter time even when the preview is still loading.
@@ -7,7 +11,7 @@ Photo → Looks still offers Original and the same 16 reference looks. The APK n
 - Photo and Pro JPEG enhancement are unchanged. Plain colour looks run inside the existing high-resolution output pass. Spatial effects still use the bounded context image during export. Original JPEGs stay separate. Optional viewfinder scopes still use their own sampled analysis.
 - There is no new model, network service or image upload. The offline compiler in tools/BakeLooks.java is excluded from the Android package. After editing profiles, compile it alongside PhotoLooks.java with JDK 17+, run in.smartcamera.photo.BakeLooks --write from the project root and run python verify.py. Verification compares each asset with a fresh bake and checks cache eviction, strength, original bypass and malformed input.
 - Verification on the API 37 emulator passed all 15 checks, including the GPU shader, local tables, rapid switching, original and graded JPEG pair, Pro JPEG and gallery. HDR used the fallback, Night used stacking and the portrait mask was unavailable. Native extension quality, RAW and handset performance remain unverified. Debug lint reported 0 errors and 39 warnings.
-- Windows release command: powershell -NoProfile -File .\Verify-and-release-2.6.ps1 -AutoStart. It runs offline tests, debug build and lint, virtual-device checks, release signing and payload verification. It uses a two-core headless test AVD when needed and requests shutdown only of the instance started by this run. Physical handset smoothness, heat and battery use require real-device measurements.
+- Archived 2.6 Windows release command (runs from `baseline26`): powershell -NoProfile -File .\Verify-and-release-2.6.ps1 -AutoStart. It runs offline tests, debug build and lint, virtual-device checks, release signing and payload verification. It uses a two-core headless test AVD when needed and requests shutdown only of the instance started by this run. Physical handset smoothness, heat and battery use require real-device measurements.
 
 ## smartCamera 2.5: reference collection
 
@@ -102,15 +106,17 @@ Install smartCamera-0.4.apk on Android 12 or newer. This package runs independen
 
 ## Build the Camera2 edition offline
 
-Windows with Android SDK Platform 37, Android SDK Build Tools 36, Python 3.11+ and JDK 17 or newer. From the project folder run
+The 0.5 builder uses the shared Pro implementation and its cached ML Kit dependencies. Install Android SDK Platform 37, Build Tools 36.0.0, JDK 17 through 25, Python, and Gradle 9.4.1, then run the builder from the project folder.
 
-    python native/build.py smartCamera-0.4.apk ../private-build-keys
+    python native/build.py smartCamera-0.5.apk ../private-build-keys
+
+Add `--online` on the first build if the archive dependencies are missing from the Gradle cache.
 
 The builder creates a development key and its password in the indicated private directory on first use. Keep them out of source control. Generated keys differ from the key used for the supplied APK.
 
 ## Build the separate CameraX edition on Windows
 
-With internet access run Build-Windows.cmd in the extracted folder. This finds Android SDK Platform 37 and Build Tools 36.0.0 with JDK 17 through 25, downloads and verifies Gradle 9.4.1, and builds the CameraX app. If Gradle fails, see build-log.txt. No SDK reinstallation is required if the helper already detects these tools. The debug build has been exercised on an API 37 emulator.
+Run Build-Windows.cmd in the extracted folder with Android SDK Platform 37, Build Tools 36.0.0, JDK 17 through 25, and Gradle 9.4.1 already installed and cached. If Gradle fails, see build-log-2.7.txt. No SDK reinstallation is required if the helper already detects these tools. The debug build has been exercised on an API 37 emulator.
 
 ## Try Studio
 

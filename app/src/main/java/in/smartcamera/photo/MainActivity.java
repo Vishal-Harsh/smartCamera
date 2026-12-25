@@ -38,9 +38,10 @@ public class MainActivity extends ComponentActivity {
     private PhotoLooks.Store lookStore;
     private int highlightedLook=0;
     private HorizontalScrollView lookScroll;
-    private final TextView[] groupButtons=new TextView[3];
-    private static final String[] LOOK_GROUPS={"Film","Cinema","Art"};
-    private final TextView[] lookButtons=new TextView[PhotoLooks.NAMES.length];
+    private LinearLayout lookChoices;
+    private static final String[] LOOK_GROUPS={"Film","Cinema","Art",ZoomFilters.GROUP};
+    private final TextView[] groupButtons=new TextView[LOOK_GROUPS.length];
+    private final TextView[] lookButtons=new TextView[ZoomFilters.END];
     private int look,strength=100;
     private boolean renderingLook,skinGuard=true;
     private SeekBar strengthSlider;
@@ -51,15 +52,15 @@ public class MainActivity extends ComponentActivity {
     void saveRecipe(){
         if(look==0||strength==0||busy){toast("Choose a look first");return;}
         getPreferences(MODE_PRIVATE).edit().putInt("recipe."+look,strength).apply();
-        toast(PhotoLooks.NAMES[look]+" saved at "+strength+"%");
+        toast(lookName(look)+" saved at "+strength+"%");
     }
     void recipes(){
         if(busy)return;
         java.util.List<Integer> ids=new java.util.ArrayList<>();
         java.util.List<String> names=new java.util.ArrayList<>();
-        for(int id=1;id<PhotoLooks.NAMES.length;id++){
+        for(int id=1;id<lookButtons.length;id++){
             int amount=getPreferences(MODE_PRIVATE).getInt("recipe."+id,0);
-            if(amount>0){ids.add(id);names.add(PhotoLooks.NAMES[id]+"   "+amount+"%");}
+            if(amount>0){ids.add(id);names.add(lookName(id)+"   "+amount+"%");}
         }
         if(ids.isEmpty()){toast("Choose a look and tap Save first");return;}
         new android.app.AlertDialog.Builder(this).setTitle("Saved recipes").setItems(names.toArray(new String[0]),(d,i)->{
@@ -67,7 +68,7 @@ public class MainActivity extends ComponentActivity {
         }).show();
     }
     int recipeStrength(){return strength;}
-    void recall(int id){setLook(id,getPreferences(MODE_PRIVATE).getInt("recipe."+id,PhotoLooks.suggested(id)));}
+    void recall(int id){setLook(id,getPreferences(MODE_PRIVATE).getInt("recipe."+id,suggestedStrength(id)));}
     void guard(boolean enabled){
         skinGuard=enabled;getPreferences(MODE_PRIVATE).edit().putBoolean("guard",enabled).apply();
         lookStore.guard(enabled);lookPreview.reload();
@@ -183,10 +184,19 @@ public class MainActivity extends ComponentActivity {
 
     boolean lookReadyForTest(){return lookPreview.readyForTest();}
 
+    private static String lookName(int index){
+        return ZoomFilters.contains(index)?ZoomFilters.name(index):PhotoLooks.NAMES[index];
+    }
+    private static String lookGroup(int index){
+        return ZoomFilters.contains(index)?ZoomFilters.GROUP:PhotoLooks.GROUPS[index];
+    }
+    private static int suggestedStrength(int index){
+        return ZoomFilters.contains(index)?100:PhotoLooks.suggested(index);
+    }
     void setLook(int index,int percent){
-        if(busy||index<0||index>=PhotoLooks.NAMES.length)return;
+        if(busy||index<0||index>=lookButtons.length)return;
         look=index;strength=Math.max(0,Math.min(100,percent));
-        for(int g=0;g<LOOK_GROUPS.length;g++)if(LOOK_GROUPS[g].equals(PhotoLooks.GROUPS[look]))showLookGroup(g);
+        for(int g=0;g<LOOK_GROUPS.length;g++)if(LOOK_GROUPS[g].equals(lookGroup(look)))showLookGroup(g);
         updateLook();
     }
 
@@ -200,7 +210,7 @@ public class MainActivity extends ComponentActivity {
             if(mode==PHOTO)preview.setController(camera);
         }
         if(lookPreview!=null)lookPreview.select(filtered?look:0,strength);
-        looksButton.setText(lookPanel!=null&&lookPanel.getVisibility()==View.VISIBLE?"Done":look==0||mode!=PHOTO?"Looks":PhotoLooks.NAMES[look]);
+        looksButton.setText(lookPanel!=null&&lookPanel.getVisibility()==View.VISIBLE?"Done":look==0||mode!=PHOTO?"Looks":lookName(look));
         if(highlightedLook!=look){
             highlight(lookButtons[highlightedLook],false);
             highlight(lookButtons[look],true);
@@ -227,24 +237,10 @@ public class MainActivity extends ComponentActivity {
         HorizontalScrollView scroll=new HorizontalScrollView(this);
         lookScroll=scroll;
         scroll.setHorizontalScrollBarEnabled(false);
-        LinearLayout choices=new LinearLayout(this);
+        LinearLayout choices=lookChoices=new LinearLayout(this);
         scroll.addView(choices,new HorizontalScrollView.LayoutParams(-2,-1));
         lookPanel.addView(scroll,-1,dp(52));
-        for(int i:new int[]{0,5,14,12,7,1,8,6,9,2,10,13,3,11,4,15,16}){
-            int selected=i;
-            TextView button=RetroUi.control(choices,PhotoLooks.NAMES[i],()->{
-                if(busy)return;
-                look=selected;strength=PhotoLooks.suggested(look);
-                updateLook();
-            });
-            button.setMaxLines(1);
-            if(i!=0)Dial.swatch(button,i);
-            var size=(LinearLayout.LayoutParams)button.getLayoutParams();
-            size.width=dp(121);
-            size.weight=0;
-            button.setLayoutParams(size);
-            lookButtons[i]=button;
-        }
+        for(int i:new int[]{0,5,14,12,7,1,8,6,9,2,10,13,3,11,4,15,16})addLook(choices,i);
         LinearLayout levels=RetroUi.row(lookPanel,44);
         TextView value=strengthValue=RetroUi.label(this,"100%");
         levels.addView(value,new LinearLayout.LayoutParams(dp(62),-1));
@@ -277,12 +273,29 @@ public class MainActivity extends ComponentActivity {
         highlight(lookButtons[0],true);
         showLookGroup(0);
     }
+    private void addLook(LinearLayout choices,int index){
+        TextView button=RetroUi.control(choices,lookName(index),()->{
+            if(busy)return;
+            look=index;strength=suggestedStrength(look);
+            updateLook();
+        });
+        button.setMaxLines(1);
+        if(index!=0&&!ZoomFilters.contains(index))Dial.swatch(button,index);
+        var size=(LinearLayout.LayoutParams)button.getLayoutParams();
+        size.width=dp(121);
+        size.weight=0;
+        button.setLayoutParams(size);
+        lookButtons[index]=button;
+    }
     private void showLookGroup(int group){
+        if(LOOK_GROUPS[group].equals(ZoomFilters.GROUP)&&lookButtons[ZoomFilters.FIRST]==null)
+            for(int i=ZoomFilters.FIRST;i<ZoomFilters.END;i++)addLook(lookChoices,i);
         for(int i=0;i<groupButtons.length;i++)highlight(groupButtons[i],i==group);
         for(int i=0;i<lookButtons.length;i++)
-            lookButtons[i].setVisibility((i==0||PhotoLooks.GROUPS[i].equals(LOOK_GROUPS[group]))?View.VISIBLE:View.GONE);
+            if(lookButtons[i]!=null)
+                lookButtons[i].setVisibility((i==0||lookGroup(i).equals(LOOK_GROUPS[group]))?View.VISIBLE:View.GONE);
         lookScroll.scrollTo(0,0);
-        if(look>0&&PhotoLooks.GROUPS[look].equals(LOOK_GROUPS[group]))
+        if(look>0&&lookGroup(look).equals(LOOK_GROUPS[group]))
             lookScroll.post(()->lookScroll.scrollTo(Math.max(0,lookButtons[look].getLeft()-dp(12)),0));
     }
     private ProcessCameraProvider provider;
@@ -396,18 +409,19 @@ public class MainActivity extends ComponentActivity {
             getPreferences(MODE_PRIVATE).edit().putBoolean("grid",on).apply();
         });
         Dial.icon(flash,Dial.Icon.FLASH,false);Dial.icon(timer,Dial.Icon.TIMER,false);Dial.icon(gridButton,Dial.Icon.GRID,false);
-        status=RetroUi.control(RetroUi.row(root,42),"Starting camera…",()->{
+        FrameLayout frame=new FrameLayout(this);
+        root.addView(frame,new LinearLayout.LayoutParams(-1,0,1));
+        status=RetroUi.control(RetroUi.row(root,38),"Starting camera…",()->{
             if(ready||busy)return;
             if(allowed()) startCamera();
             else startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName())));
         });
         RetroUi.display(status);
+        status.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        FrameLayout frame=new FrameLayout(this);
-        root.addView(frame,new LinearLayout.LayoutParams(-1,0,1));
         preview=new PreviewView(this);
-        frame.setBackground(RetroUi.plate(this,RetroUi.INK,RetroUi.TEAL,2));
-        frame.setPadding(dp(5),dp(5),dp(5),dp(5));
+        frame.setBackground(RetroUi.plate(this,0xff090a0e,RetroUi.PANEL,0));
+        frame.setClipToOutline(true);
         preview.setImplementationMode(PreviewView.ImplementationMode.PERFORMANCE);
         preview.setScaleType(PreviewView.ScaleType.FIT_CENTER);
         frame.addView(preview);
@@ -447,7 +461,7 @@ public class MainActivity extends ComponentActivity {
         boolean showGrid=getPreferences(MODE_PRIVATE).getBoolean("grid",false);
         grid.setVisibility(showGrid?View.VISIBLE:View.GONE);
         highlight(gridButton,showGrid);
-        LinearLayout modes=modeStrip=RetroUi.row(root,52);
+        LinearLayout modes=modeStrip=RetroUi.row(root,49);
         photoMode=RetroUi.control(modes,"Photo",()->selectMode(PHOTO));
         nightMode=RetroUi.control(modes,"Night",()->selectMode(NIGHT));
         hdrMode=RetroUi.control(modes,"HDR",()->selectMode(HDR));
@@ -468,7 +482,7 @@ public class MainActivity extends ComponentActivity {
         quality=getPreferences(MODE_PRIVATE).getInt("quality",0);
         sceneModel=getPreferences(MODE_PRIVATE).getBoolean("sceneModel",false);
         detailRestore=getPreferences(MODE_PRIVATE).getBoolean("detailRestore",true);
-        LinearLayout base=RetroUi.row(root,90);
+        LinearLayout base=RetroUi.row(root,84);
         TextView library=RetroUi.control(base,"Gallery",()->{
             if(busy)return;
             stopCamera();
@@ -482,6 +496,11 @@ public class MainActivity extends ComponentActivity {
         Dial.icon(library,Dial.Icon.ALBUM,true);Dial.icon(flip,Dial.Icon.FLIP,true);
         camera=new LifecycleCameraController(this);
         camera.setEnabledUseCases(CameraController.IMAGE_CAPTURE);
+        camera.setPreviewResolutionSelector(new androidx.camera.core.resolutionselector.ResolutionSelector.Builder()
+            .setAspectRatioStrategy(androidx.camera.core.resolutionselector.AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+            .setResolutionStrategy(new androidx.camera.core.resolutionselector.ResolutionStrategy(
+                new android.util.Size(1280,960),
+                androidx.camera.core.resolutionselector.ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER)).build());
         camera.setImageCaptureResolutionSelector(new androidx.camera.core.resolutionselector.ResolutionSelector.Builder()
             .setAspectRatioStrategy(androidx.camera.core.resolutionselector.AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
             .setResolutionStrategy(androidx.camera.core.resolutionselector.ResolutionStrategy.HIGHEST_AVAILABLE_STRATEGY).build());
@@ -701,6 +720,13 @@ public class MainActivity extends ComponentActivity {
                     keepAlternates(pick);
                     copiesPending=false;
                     report="Best Shot · pick "+(pick+1)+"/"+files.size()+" · originals kept";
+                }
+                if(ZoomFilters.contains(shotLook)&&shotStrength>0){
+                    if(warm){label="Original saved · Heat Guard";return;}
+                    label="Original saved · Zoom look unavailable";
+                    saved=Photos.publish(getContentResolver(),winner,name+"_Look",ZoomFilters.matrix(shotLook,shotStrength),100);
+                    label="Original + "+ZoomFilters.name(shotLook);
+                    return;
                 }
                 // Preserve the shutter-time choice even if its preview has not loaded yet.
                 PhotoLooks.Selection grade;

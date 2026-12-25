@@ -10,7 +10,7 @@ def run(*argv):
 for xml in (root/'app/src/main').rglob('*.xml'):
     ElementTree.parse(xml)
 with tempfile.TemporaryDirectory() as classes:
-    files=[source/(name+'.java') for name in ('Advisor','Burst','Detail','RawFusion','PhotoLooks')]
+    files=[source/(name+'.java') for name in ('Advisor','Burst','Detail','RawFusion','PhotoLooks','StagedDng','ZoomFilters')]
     checks=['BurstTest','PhotoLooksTest','DetailTest','Bench','QualityTest','MatrixTest']
     run('javac','-encoding','UTF-8','--release','17','-d',classes,'tools/BakeLooks.java',
         *files,*('tests/'+name+'.java' for name in checks))

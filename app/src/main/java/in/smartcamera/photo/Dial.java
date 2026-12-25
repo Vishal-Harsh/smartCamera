@@ -55,13 +55,14 @@ final class Dial extends Drawable {
     }
     static TextView masthead(LinearLayout root){
         Context c=root.getContext();
-        LinearLayout top=RetroUi.row(root,40);
-        TextView brand=icon(RetroUi.label(c,"SMARTCAMERA"),Icon.LENS,false);
+        LinearLayout top=RetroUi.row(root,44);
+        TextView brand=icon(RetroUi.label(c,"smartCamera"),Icon.LENS,false);
         brand.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
-        brand.setLetterSpacing(.11f);brand.setCompoundDrawablePadding(RetroUi.dp(c,8));
+        brand.setLetterSpacing(.015f);brand.setCompoundDrawablePadding(RetroUi.dp(c,8));
+        brand.setAutoSizeTextTypeUniformWithConfiguration(15,21,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         top.addView(brand,new LinearLayout.LayoutParams(0,-1,1));
         TextView tag=RetroUi.label(c,"ADAPTIVE");
-        tag.setTextColor(RetroUi.AMBER);
+        tag.setTextColor(RetroUi.TEAL);
         tag.setLetterSpacing(.07f);
         tag.setAutoSizeTextTypeUniformWithConfiguration(10,12,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         tag.setBackground(RetroUi.plate(c,RetroUi.BLUE,RetroUi.PANEL,1));
@@ -81,7 +82,7 @@ final class Dial extends Drawable {
     }
     static void shutter(TextView button){
         var face=new android.graphics.drawable.LayerDrawable(new Drawable[]{
-            circle(button,RetroUi.INK,RetroUi.TEAL,2),circle(button,RetroUi.AMBER,0xffffce91,2)});
+            circle(button,RetroUi.INK,RetroUi.TEAL,2),circle(button,RetroUi.PAPER,RetroUi.PAPER,0)});
         int gap=RetroUi.dp(button.getContext(),6);
         face.setLayerInset(1,gap,gap,gap,gap);
         button.setBackground(new android.graphics.drawable.RippleDrawable(

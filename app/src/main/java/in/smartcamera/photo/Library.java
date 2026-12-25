@@ -102,12 +102,17 @@ final class Library {
             if(active.contains(name))continue;
             if(name.matches("Pro_[0-9]+")){
                 File raw=new File(dir,"photo.dng"),jpg=new File(dir,"photo.jpg");
-                File frame=raw.exists()?raw:jpg;
                 try{
+                    File rawPart=new File(dir,"writing.part");
+                    if(!raw.isFile()&&rawPart.isFile()&&StagedDng.complete(rawPart)&&!rawPart.renameTo(raw))
+                        throw new java.io.IOException("Cannot commit recovered DNG");
+                    File frame=raw.exists()?raw:jpg;
                     if(!frame.exists()){
                         File part=new File(dir,"photo.jpg.part");
-                        if(!part.exists())part=new File(dir,"writing.part");
-                        if(part.length()==0){clear(dir);continue;}
+                        if(part.length()==0){
+                            if(rawPart.length()>0)pending++;else clear(dir);
+                            continue;
+                        }
                         // Only commit a JPEG that finished before the private rename was interrupted.
                         try(var source=new java.io.RandomAccessFile(part,"r")){
                             if(source.length()<4||source.readUnsignedShort()!=0xffd8){pending++;continue;}

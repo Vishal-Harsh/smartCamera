@@ -1,11 +1,12 @@
 param([switch]$Online,[switch]$AutoStart)
 $ErrorActionPreference='Stop'
-Set-Location -LiteralPath $PSScriptRoot
-$progressFile=Join-Path $PSScriptRoot 'build\release-2.6-status.txt'
+$snapshot=Join-Path $PSScriptRoot 'baseline26'
+Set-Location -LiteralPath $snapshot
+$progressFile=Join-Path $snapshot 'build\release-2.6-status.txt'
 function Write-ReleaseStage([string]$Stage) {
     Set-Content -LiteralPath $progressFile -Value $Stage -Encoding UTF8
 }
-New-Item -ItemType Directory -Path (Join-Path $PSScriptRoot 'build') -Force | Out-Null
+New-Item -ItemType Directory -Path (Join-Path $snapshot 'build') -Force | Out-Null
 Write-ReleaseStage 'Starting checks' 
 if((Get-Content app/build.gradle -Raw) -notmatch "versionName\s*=\s*'2.6'"){throw "Workspace is not version 2.6"}
 $local=$env:LOCALAPPDATA
@@ -50,7 +51,7 @@ if($AutoStart){
         $avds=@(Invoke-CheckedNative -Program $emu -NativeArgs @('-list-avds') -Operation 'List virtual devices')
         if($avds -notcontains 'Medium_Phone_API_37.0'){throw 'Known disposable AVD not found. Open your test virtual device in Android Studio.'}
         Write-Host 'Starting one existing test AVD with two virtual CPU cores and no audio. No data wipe or system setting change.'
-        $launch=Start-Process -PassThru -FilePath $emu -ArgumentList @('-port','5580','-avd','Medium_Phone_API_37.0','-cores','2','-no-audio','-no-window','-no-snapshot-save') -WindowStyle Hidden -RedirectStandardOutput (Join-Path $PSScriptRoot 'emulator-start-2.6.log') -RedirectStandardError (Join-Path $PSScriptRoot 'emulator-start-2.6-errors.log')
+        $launch=Start-Process -PassThru -FilePath $emu -ArgumentList @('-port','5580','-avd','Medium_Phone_API_37.0','-cores','2','-no-audio','-no-window','-no-snapshot-save') -WindowStyle Hidden -RedirectStandardOutput (Join-Path $snapshot 'emulator-start-2.6.log') -RedirectStandardError (Join-Path $snapshot 'emulator-start-2.6-errors.log')
     }else{Write-Host 'An emulator is already present or starting. Reusing it; no duplicate will be launched.'}
 }
 # A cold boot can advertise an offline emulator for a few minutes.
@@ -74,6 +75,15 @@ for($attempt=0;$attempt -lt 48;$attempt++){
     Start-Sleep -Seconds 5
 }
 if(!$serial){throw 'Start exactly one disposable Android emulator and wait for its home screen. Physical devices will not be modified.'}
+$installedPackages=@(Invoke-CheckedNative -Program $adb -NativeArgs @('-s',$serial,'shell','pm','list','packages','--user','current','--show-versioncode','in.smartcamera.photo.full') -Operation 'Check installed smartCamera version')
+foreach($package in $installedPackages){
+    if($package -match '^package:in\.smartcamera\.photo\.full\s+versionCode:(\d+)\s*$'){
+        $installedVersion=[long]$Matches[1]
+        if($installedVersion -gt 26){
+            throw "Emulator $serial already has smartCamera version code $installedVersion. Close it and run the 2.6 checks on a clean disposable emulator. No APK was installed."
+        }
+    }
+}
 Invoke-CheckedNative -Program $adb -NativeArgs @('-s',$serial,'install','-r','-g','app/build/outputs/apk/debug/app-debug.apk') -Operation 'Debug APK install (emulator only)'
 Invoke-CheckedNative -Program $adb -NativeArgs @('-s',$serial,'install','-r','app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk') -Operation 'Test APK install (emulator only)'
 Invoke-CheckedNative -Program $adb -NativeArgs @('-s',$serial,'shell','am','instrument','-w','-r','in.smartcamera.photo.full.test/in.smartcamera.photo.Smoke') -Operation 'Emulator smoke tests' -LogPath 'emulator-checks-2.6.log'
@@ -102,7 +112,7 @@ if(!(Test-Path -LiteralPath 'dist/smartCamera-2.6-arm64.apk')){
 
 $downloads=Join-Path $env:USERPROFILE 'Downloads'
 foreach($name in @('smartCamera-2.6-arm64.apk','smartCamera-2.6.apk')){
-    $release=Join-Path $PSScriptRoot ('dist\'+$name)
+    $release=Join-Path $snapshot ('dist\'+$name)
     if(Test-Path -LiteralPath $downloads){
         $copy=Join-Path $downloads $name
         try{

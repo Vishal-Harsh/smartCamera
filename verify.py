@@ -11,6 +11,7 @@ with tempfile.TemporaryDirectory() as d:
     archive=folder/'test.zip'
     run('node','tests/studio.cjs',archive)
     run('node','tests/smoke.cjs')
+    run('node','tests/capture.cjs')
     run('node','tests/imaging.cjs')
     run('node','tests/enhance.cjs')
     with zipfile.ZipFile(archive) as z:
@@ -18,7 +19,7 @@ with tempfile.TemporaryDirectory() as d:
     code=subprocess.check_output(['node','tests/lab.cjs'],cwd=root,text=True).strip()
     src=root/'app/src/main/java/in/smartcamera/photo'
     legacy=root/'legacy/android'
-    run('javac','-encoding','UTF-8','--release','17','-d',folder,'tests/Check.java','tests/BurstTest.java','tests/PhotoLooksTest.java','tools/BakeLooks.java','tests/DetailTest.java','tests/Bench.java','tests/QualityTest.java',src/'Advisor.java',src/'Detail.java',src/'RawFusion.java',src/'PhotoLooks.java',legacy/'Looks.java',legacy/'Recipe.java',src/'Burst.java')
+    run('javac','-encoding','UTF-8','--release','17','-d',folder,'tests/Check.java','tests/BurstTest.java','tests/PhotoLooksTest.java','tools/BakeLooks.java','tests/DetailTest.java','tests/Bench.java','tests/QualityTest.java',src/'Advisor.java',src/'Detail.java',src/'RawFusion.java',src/'PhotoLooks.java',src/'StagedDng.java',src/'ZoomFilters.java',legacy/'Looks.java',legacy/'Recipe.java',src/'Burst.java')
     run('java','-Dfile.encoding=UTF-8','-cp',folder,'Check',code)
     run('java','-cp',folder,'BurstTest')
     run('java','-cp',folder,'in.smartcamera.photo.BakeLooks','--verify')

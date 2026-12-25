@@ -51,7 +51,8 @@ final class ScopeOverlay extends View {
                 h=Math.min(h,240);
                 Bitmap small=Bitmap.createScaledBitmap(b,w,h,true);
                 try{pixels=Stack.pixels(small);}finally{if(small!=b)small.recycle();}
-                histogram=Detail.histogram(pixels);if(selected!=HIST)overlay=new int[pixels.length];
+                if(selected==HIST||selected==ALL)histogram=Detail.histogram(pixels);
+                if(selected!=HIST)overlay=new int[pixels.length];
                 if(selected!=HIST)for(int y=1;y<h-1;y++)for(int x=1;x<w-1;x++){
                     int i=y*w+x;
                     if((selected==ZEBRA||selected==ALL)&&Detail.zebra(pixels[i])&&(x+y)%5<2)
@@ -68,12 +69,12 @@ final class ScopeOverlay extends View {
         });
     }
     @Override protected void onDraw(Canvas canvas){
-        if(mode==OFF||hist==null)return;
+        if(mode==OFF)return;
         if(marks!=null&&mode!=HIST){
             dest.set(0,0,getWidth(),getHeight());
             canvas.drawBitmap(marks,null,dest,null);
         }
-        if(mode==HIST||mode==ALL){
+        if(hist!=null&&(mode==HIST||mode==ALL)){
             float x=12,y=12,w=Math.min(getWidth()*.43f,250),h=Math.min(getHeight()*.16f,115);
             pen.setColor(0xb0081926);canvas.drawRect(x,y,x+w,y+h,pen);
             int max=1;for(int n:hist)max=Math.max(max,n);
